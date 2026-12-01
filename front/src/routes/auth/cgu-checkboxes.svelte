@@ -30,10 +30,12 @@
           href="/cgu#accord_co_responsabilite"
           class="underline"
           target="_blank"
-          rel="noopener">Conditions générales d’utilisation</a
+          rel="noopener"
         >
-      </span></label
-    >
+          Conditions générales d’utilisation
+        </a>
+      </span>
+    </label>
   </div>
 {/if}
 <div class="legend">
@@ -42,9 +44,9 @@
     <CheckboxMark />
     <span class="ml-s16 text-f14 text-gray-text inline-block">
       Je déclare accepter les
-      <a href="/cgu" class="underline" target="_blank" rel="noopener"
-        >Conditions générales d’utilisation</a
-      > et faire partie de la structure mentionnée ci-dessus.</span
-    >
+      <a href="/cgu" class="underline" target="_blank" rel="noopener">
+        Conditions générales d’utilisation
+      </a> et faire partie de la structure mentionnée ci-dessus.
+    </span>
   </label>
 </div>

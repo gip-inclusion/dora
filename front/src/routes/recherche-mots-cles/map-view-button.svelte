@@ -63,8 +63,8 @@
             <div class="my-s8 text-f21">
               <strong>
                 {total}
-                {total > 1 ? "services" : "service"}</strong
-              >
+                {total > 1 ? "services" : "service"}
+              </strong>
             </div>
           </div>
           <div class="gap-s24 flex flex-col">

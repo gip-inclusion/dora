@@ -183,8 +183,10 @@
           href={URL_MANAGER_DATA_INCLUSION_REPORT}
           target="_blank"
           rel="noopener"
-          class="underline">ce formulaire</a
-        >.
+          class="underline"
+        >
+          ce formulaire
+        </a>.
       </p>
     </aside>
   {/if}

@@ -132,9 +132,9 @@
 
   {#if status !== "loading"}
     <p class="mt-s24">
-      <a class="text-magenta-cta font-bold" href="/orientations/suivi"
-        >Retour au suivi des orientations</a
-      >
+      <a class="text-magenta-cta font-bold" href="/orientations/suivi">
+        Retour au suivi des orientations
+      </a>
     </p>
   {/if}
 </div>

@@ -83,5 +83,5 @@
         />
       </div>
     </div>
-  {/snippet}</Member
->
+  {/snippet}
+</Member>

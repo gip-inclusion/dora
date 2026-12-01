@@ -138,7 +138,8 @@
       href={"https://annuaire-entreprises.data.gouv.fr" +
         annuaireEntreprisePath}
       class="text-magenta-cta inline-block h-full underline"
-      >Annuaire des entreprises
+    >
+      Annuaire des entreprises
       <span
         class="h-s20 w-s20 pl-s4 pt-s6 inline-block fill-current"
         aria-hidden="true"

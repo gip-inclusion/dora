@@ -17,5 +17,7 @@
   }}
   onclick={() => {
     navigator.clipboard.writeText(text);
-  }}>copier</span
+  }}
 >
+  copier
+</span>

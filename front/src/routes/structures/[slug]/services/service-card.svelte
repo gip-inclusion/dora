@@ -62,8 +62,10 @@
           <h3 class="mb-s0 leading-28">
             <a
               class="full-card-link text-f19 text-france-blue font-bold hover:underline"
-              href="/services/{service.slug}">{service.name}</a
+              href="/services/{service.slug}"
             >
+              {service.name}
+            </a>
           </h3>
           {#if readOnly}
             <div class="top-s6 relative flex">

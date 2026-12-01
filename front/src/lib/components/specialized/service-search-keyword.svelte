@@ -315,9 +315,9 @@
           <SearchLineSystem />
         </div>
 
-        <label for="search-query" class="sr-only"
-          >Mots-clés de la recherche</label
-        >
+        <label for="search-query" class="sr-only">
+          Mots-clés de la recherche
+        </label>
         <input
           bind:value={searchQuery}
           id="search-query"

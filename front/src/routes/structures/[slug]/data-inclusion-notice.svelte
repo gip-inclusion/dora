@@ -28,9 +28,9 @@
       sont déjà préremplies pour vous sur DORA&nbsp;!
     </h3>
     <p class="legende mb-s40 text-f14">
-      Dora s’associe à <strong
-        >Data Inclusion, le référentiel partagé des offres d’insertion</strong
-      >. Avec cette démarche de
+      Dora s’associe à <strong>
+        Data Inclusion, le référentiel partagé des offres d’insertion
+      </strong>. Avec cette démarche de
       <strong>«&nbsp;Dites-le-nous une fois&nbsp;»</strong>, certaines
       informations de votre structure présentes sur «&nbsp;{sourceName}&nbsp;»
       se retrouvent sur DORA. Vous pouvez les conserver à l’identique ou les

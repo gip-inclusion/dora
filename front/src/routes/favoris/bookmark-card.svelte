@@ -18,16 +18,18 @@
       <div class="p-s32 lg:pr-s64">
         <div class="mb-s24 flex items-center justify-between">
           {#if !service?.name}
-            <span class="text-f14 text-gray-text italic"
-              >Impossible d’acceder à ce favori</span
-            >
+            <span class="text-f14 text-gray-text italic">
+              Impossible d’acceder à ce favori
+            </span>
           {:else if bookmark.isDi}
             <div class="text-f14">
               {service?.structureName}
               {#if service?.postalCode}<span
                   class="legend ml-s8 text-gray-dark font-bold"
-                  >{service?.postalCode} {service?.city}</span
-                >{/if}
+                >
+                  {service?.postalCode}
+                  {service?.city}
+                </span>{/if}
             </div>
           {:else}
             <a
@@ -37,8 +39,10 @@
               {service?.structureName}
               {#if service?.postalCode}<span
                   class="legend ml-s8 text-gray-dark font-bold"
-                  >{service?.postalCode} {service.city}</span
-                >{/if}
+                >
+                  {service?.postalCode}
+                  {service.city}
+                </span>{/if}
             </a>
           {/if}
           <div class="gap-s8 flex items-center">

@@ -9,5 +9,6 @@
   let { text, segments }: Props = $props();
 </script>
 
-{#if segments}{#each segments as segment}{#if segment.match}<b>{segment.text}</b
-      >{:else}{segment.text}{/if}{/each}{:else}{text}{/if}
+{#if segments}{#each segments as segment}{#if segment.match}<b>
+        {segment.text}
+      </b>{:else}{segment.text}{/if}{/each}{:else}{text}{/if}

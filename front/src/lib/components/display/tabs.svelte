@@ -23,8 +23,10 @@
         ]}
         onclick={() => {
           onSelectedChange(item.id);
-        }}>{item.name}</button
+        }}
       >
+        {item.name}
+      </button>
     </li>
   {/each}
 </ul>

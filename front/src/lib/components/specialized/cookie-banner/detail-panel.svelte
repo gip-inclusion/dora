@@ -58,8 +58,10 @@
             href="/politique-de-confidentialite"
             onclick={() => {
               cookieBannerState.showDetails = false;
-            }}>Données personnelles et cookies</a
+            }}
           >
+            Données personnelles et cookies
+          </a>
         </div>
         <div class="gap-s16 flex flex-col md:flex-row">
           <Button label="Tout accepter" onclick={handleAcceptAll} />

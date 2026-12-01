@@ -769,9 +769,9 @@
       aria-describedby={formatErrors(name, errorMessages)}
     />
     {#if clearable && text?.length}
-      <button type="button" onclick={clear} class="autocomplete-clear-button"
-        >&#10006;</button
-      >
+      <button type="button" onclick={clear} class="autocomplete-clear-button">
+        &#10006;
+      </button>
     {/if}
   </div>
 

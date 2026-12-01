@@ -20,14 +20,15 @@
     <a class="full-result-link hover:underline" href={url} target="_blank">
       Annuaire des Collectivités<span
         class="h-s28 w-s28 pl-s6 pt-s8 inline-block fill-current"
-        ><ExternalLinkLineSystem /></span
       >
+        <ExternalLinkLineSystem />
+      </span>
     </a>
   </h3>
   <p class="mt-s16 text-f16 text-gray-text">
-    <a href={url} target="_blank"
-      >Toutes les informations officielles des mairies de France sont recensées
-      dans l'Annuaire des Collectivités.</a
-    >
+    <a href={url} target="_blank">
+      Toutes les informations officielles des mairies de France sont recensées
+      dans l'Annuaire des Collectivités.
+    </a>
   </p>
 </div>

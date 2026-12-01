@@ -50,9 +50,12 @@
                 title="La plateforme de l’inclusion - ouverture dans une nouvelle fenêtre"
                 href={INCLUSION_PLATFORM_LOGIN_URL}
                 target="_blank"
-                rel="noopener noreferrer">La plateforme de l’inclusion</a
-              >. Retrouvez votre portefeuille de bénéficiaires ainsi que toutes
-              leurs candidatures et orientations dans la même application.
+                rel="noopener noreferrer"
+              >
+                La plateforme de l’inclusion
+              </a>. Retrouvez votre portefeuille de bénéficiaires ainsi que
+              toutes leurs candidatures et orientations dans la même
+              application.
             </p>
           </div>
           <PcButton {nextPage}>

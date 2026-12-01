@@ -47,9 +47,9 @@
       {#each info as item, index}
         <li class="gap-s4 flex items-center">
           {item.label}&#8239;:
-          <code class="border-gray-02 px-s8 py-s4 rounded-md border"
-            >{item.value}</code
-          ><button
+          <code class="border-gray-02 px-s8 py-s4 rounded-md border">
+            {item.value}
+          </code><button
             class="text-magenta-brand"
             onclick={() => handleCopy(item.value, index)}
           >

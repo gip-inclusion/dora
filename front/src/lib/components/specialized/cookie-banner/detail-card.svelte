@@ -73,8 +73,10 @@
         class="text-gray-text text-f16 ml-s8 underline"
         target="_blank"
         rel="noopener noreferrer"
-        href={link}>Voir le site officiel</a
+        href={link}
       >
+        Voir le site officiel
+      </a>
     {/if}
   </div>
 {/snippet}

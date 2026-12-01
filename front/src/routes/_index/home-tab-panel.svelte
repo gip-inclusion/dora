@@ -35,9 +35,9 @@
       <img src={illuRecenser} alt="" class="mb-s16 w-full" />
       <h3 class="text-france-blue">Identifiez des services</h3>
       <p class="text-f16">
-        DORA vous permet d’<strong
-          >identifier les services d’insertion les plus adaptés</strong
-        >
+        DORA vous permet d’<strong>
+          identifier les services d’insertion les plus adaptés
+        </strong>
         aux besoins spécifiques de vos bénéficiaires.
       </p>
     </div>
@@ -45,9 +45,9 @@
       <img src={illuAccompagner} alt="" class="mb-s16 w-full" />
       <h3 class="text-france-blue">Orientez vos bénéficiaires</h3>
       <p class="text-f16">
-        Le formulaire <strong
-          >facilite l’orientation de vos bénéficiaires</strong
-        >
+        Le formulaire <strong>
+          facilite l’orientation de vos bénéficiaires
+        </strong>
         vers la solution identifiée. Il est maintenant intégré directement à la Plateforme
         de l’inclusion.
       </p>
@@ -104,9 +104,9 @@
       <p class="text-f16">
         Saisissez ou importez vos services et mettez-les à jour, en un seul
         endroit ! DORA se charge de présenter vos données là où elles sont
-        utiles, en <strong
-          >les diffusant automatiquement sur plusieurs sites.</strong
-        >
+        utiles, en <strong>
+          les diffusant automatiquement sur plusieurs sites.
+        </strong>
       </p>
     </div>
   {:else if tabId === "particuliers"}
@@ -114,9 +114,9 @@
       <img src={illuRecenser} alt="" class="mb-s16 w-full" />
       <h3 class="text-france-blue">Trouvez des services adaptés</h3>
       <p class="text-f16">
-        DORA vous permet d’<strong
-          >identifier les services d’insertion les plus adaptés</strong
-        >
+        DORA vous permet d’<strong>
+          identifier les services d’insertion les plus adaptés
+        </strong>
         à vos besoins.
       </p>
     </div>

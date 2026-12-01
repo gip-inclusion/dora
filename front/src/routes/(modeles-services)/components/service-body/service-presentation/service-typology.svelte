@@ -32,9 +32,9 @@
     <div class="gap-s4 flex flex-col">
       {#each Object.entries(categories) as [categorySlug, subCategorySlugs]}
         <p>
-          <strong class="text-gray-dark"
-            >{getCategoryLabel(categorySlug, servicesOptions)}&#8239;:</strong
-          >
+          <strong class="text-gray-dark">
+            {getCategoryLabel(categorySlug, servicesOptions)}&#8239;:
+          </strong>
           {subCategorySlugs
             .map((slug) => getSubCategoryLabel(slug, servicesOptions))
             .join(", ")}

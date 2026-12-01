@@ -26,8 +26,10 @@
         href="/structures/{service.structureInfo.slug}{searchId
           ? `?searchId=${searchId}`
           : ''}"
-        class="underline">{capitalize(service.structureInfo.name)}</a
+        class="underline"
       >
+        {capitalize(service.structureInfo.name)}
+      </a>
     {:else}
       {capitalize(service.structureInfo.name)}
     {/if}

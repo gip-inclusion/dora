@@ -22,32 +22,38 @@
       numérique de l’ensemble de ses sites internet et applications. Ce schéma
       s’accompagne de plans d’action annuels (<a
         href="https://inclusion.gouv.fr/documents/108/GIP_plateforme_de_linclusion_-_Plan_annuel_daccessibilite_2025.pdf"
-        target="_blank">2025</a
-      >,
+        target="_blank"
+      >
+        2025
+      </a>,
       <a
         href="https://inclusion.gouv.fr/documents/64/GIP_plateforme_de_linclusion_-_Plan_annuel_daccessibilite_2026.pdf"
-        target="_blank">2026</a
-      >) qui détaillent les opérations programmées et mises en œuvre pour
+        target="_blank"
+      >
+        2026
+      </a>) qui détaillent les opérations programmées et mises en œuvre pour
       l'année courante, ainsi que l’état de suivi de ces actions, détaillé dans
       le
       <a
         href="https://inclusion.gouv.fr/documents/65/GIP_plateforme_de_linclusion_-_Schema_pluriannuel_daccessibilite_2025-2027.pdf"
-        target="_blank">schéma pluriannuel d’accessibilité 2025-2027</a
-      >.
+        target="_blank"
+      >
+        schéma pluriannuel d’accessibilité 2025-2027
+      </a>.
     </p>
     <p>
-      Cette déclaration d’accessibilité s’applique au site web <strong
-        >DORA</strong
-      >.
+      Cette déclaration d’accessibilité s’applique au site web <strong>
+        DORA
+      </strong>.
     </p>
     <h2>État de conformité</h2>
     <p>
       <strong>DORA</strong> est
       <strong><span data-printfilter="lowercase">non conforme</span></strong>
       avec le
-      <abbr title="Référentiel général d’amélioration de l’accessibilité"
-        >RGAA</abbr
-      >. <span>Le site n’a encore pas été audité.</span>
+      <abbr title="Référentiel général d’amélioration de l’accessibilité">
+        RGAA
+      </abbr>. <span>Le site n’a encore pas été audité.</span>
     </p>
     <h2>Établissement de cette déclaration d’accessibilité</h2>
     <p>Cette déclaration a été établie le <span>7 décembre 2022</span>.</p>
@@ -69,9 +75,9 @@
     </p>
     <ul class="basic-information feedback h-card">
       <li>
-        E-mail&nbsp;: <a href="mailto:support.dora@inclusion.gouv.fr"
-          >support.dora@inclusion.gouv.fr</a
-        >
+        E-mail&nbsp;: <a href="mailto:support.dora@inclusion.gouv.fr">
+          support.dora@inclusion.gouv.fr
+        </a>
       </li>
 
       <li>
@@ -91,14 +97,16 @@
     <p>Vous pouvez&nbsp;:</p>
     <ul>
       <li>
-        Écrire un message au <a href="https://formulaire.defenseurdesdroits.fr/"
-          >Défenseur des droits</a
+        Écrire un message au <a
+          href="https://formulaire.defenseurdesdroits.fr/"
         >
+          Défenseur des droits
+        </a>
       </li>
       <li>
-        Contacter <a href="https://www.defenseurdesdroits.fr/saisir/delegues"
-          >le délégué du Défenseur des droits dans votre région</a
-        >
+        Contacter <a href="https://www.defenseurdesdroits.fr/saisir/delegues">
+          le délégué du Défenseur des droits dans votre région
+        </a>
       </li>
       <li>
         Envoyer un courrier par la poste (gratuit, ne pas mettre de
@@ -109,13 +117,13 @@
     </ul>
     <hr />
     <p>
-      Cette déclaration d’accessibilité a été créé le <span
-        >7 décembre 2022</span
-      >
+      Cette déclaration d’accessibilité a été créé le <span>
+        7 décembre 2022
+      </span>
       grâce au
-      <a href="https://betagouv.github.io/a11y-generateur-declaration/#create"
-        >Générateur de Déclaration d’Accessibilité de BetaGouv</a
-      >.
+      <a href="https://betagouv.github.io/a11y-generateur-declaration/#create">
+        Générateur de Déclaration d’Accessibilité de BetaGouv
+      </a>.
     </p>
   </div>
 </CenteredGrid>
