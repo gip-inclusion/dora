@@ -43,10 +43,10 @@
             >
               <h4 class="text-france-blue">📥 Je reçois une orientation</h4>
               <p class="text-f14 text-gray-text">
-                Vous êtes considéré comme le <strong
-                  >responsable de traitement</strong
-                >. C’est vous qui déterminez quelles pièces et données sont
-                nécessaires pour valider l’orientation.
+                Vous êtes considéré comme le <strong>
+                  responsable de traitement
+                </strong>. C’est vous qui déterminez quelles pièces et données
+                sont nécessaires pour valider l’orientation.
               </p>
             </div>
             <div
@@ -173,16 +173,20 @@
                 class="text-magenta-cta"
                 href="/politique-de-confidentialite"
                 target="_blank"
-                rel="noopener nofollow">politique de confidentialité de Dora</a
+                rel="noopener nofollow"
               >
+                politique de confidentialité de Dora
+              </a>
             </li>
             <li class="m-s0 text-f14 text-gray-text">
               L'<a
                 class="text-magenta-cta"
                 href="/cgu#accord_co_responsabilite"
                 target="_blank"
-                rel="noopener nofollow">accord de co-responsabilité</a
-              > entre le GIP et vous
+                rel="noopener nofollow"
+              >
+                accord de co-responsabilité
+              </a> entre le GIP et vous
             </li>
           </ul>
         </div>

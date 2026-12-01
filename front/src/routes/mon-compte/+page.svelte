@@ -46,8 +46,10 @@
             class="underline"
             href="https://agentconnect.crisp.help/fr/"
             rel="noopener noreferrer"
-            target="_blank">ProConnect</a
-          > pour vous connecter à DORA.
+            target="_blank"
+          >
+            ProConnect
+          </a> pour vous connecter à DORA.
         </p>
       </div>
     </div>

@@ -253,8 +253,10 @@
         </button>
         <button
           class="border-gray-text px-s8 py-s4 text-f12 hover:bg-gray-text rounded-lg border font-bold hover:text-white"
-          onclick={linkDialogClose}>Annuler</button
+          onclick={linkDialogClose}
         >
+          Annuler
+        </button>
       </div>
     {/if}
     <div {id} aria-describedby={ariaDescribedBy} bind:this={element}></div>

@@ -36,25 +36,27 @@
       </div>
     </div>
     <p>
-      Vous êtes sur le point de télécharger le <b
-        >fichier des orientations {orientationState.selectedType === "sent"
+      Vous êtes sur le point de télécharger le <b>
+        fichier des orientations {orientationState.selectedType === "sent"
           ? "envoyées"
-          : "reçues"}</b
-      >. Celui-ci contient des données personnelles permettant d’identifier les
-      usagers.
+          : "reçues"}
+      </b>. Celui-ci contient des données personnelles permettant d’identifier
+      les usagers.
     </p>
     <p>
-      À ce titre, vous êtes tenu de respecter les exigences du <b
-        >Règlement Général sur la Protection des Données (RGPD)</b
-      > pour toute donnée exportée.
+      À ce titre, vous êtes tenu de respecter les exigences du <b>
+        Règlement Général sur la Protection des Données (RGPD)
+      </b> pour toute donnée exportée.
     </p>
     <p>
       Pour plus d’informations, vous pouvez consulter notre page de <a
         href="/politique-de-confidentialite"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-magenta-cta">protection des données personnelles.</a
+        class="text-magenta-cta"
       >
+        protection des données personnelles.
+      </a>
     </p>
     <div class="gap-s8 flex flex-col md:flex-row md:justify-end">
       <Button secondary label="Annuler" onclick={handleClose} />
@@ -65,5 +67,5 @@
         id={`download-export-${orientationState.selectedType}`}
       />
     </div>
-  </div></Modal
->
+  </div>
+</Modal>

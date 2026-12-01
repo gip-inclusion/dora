@@ -71,8 +71,10 @@
               />
               <a
                 href="/services/{service.slug}/editer"
-                class="text-france-blue ml-s10">Modifier</a
+                class="text-france-blue ml-s10"
               >
+                Modifier
+              </a>
             </li>
           {/if}
         {/each}

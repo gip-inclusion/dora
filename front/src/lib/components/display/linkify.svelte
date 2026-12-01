@@ -42,9 +42,9 @@
       target="_blank"
       rel="noopener ugc"
       class="underline"
-      >{part.display}{#if part.value.startsWith("http")}<ExternalLinkIcon
-        />{/if}</a
     >
+      {part.display}{#if part.value.startsWith("http")}<ExternalLinkIcon />{/if}
+    </a>
   {:else}
     {part.value}
   {/if}

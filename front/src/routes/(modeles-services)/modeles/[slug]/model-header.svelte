@@ -17,9 +17,9 @@
   <div class="gap-s6 text-f14 mt-s48 flex items-center">
     <HomeSmileLineBuildings size="16" />
     <strong>
-      <a href="/structures/{model.structureInfo.slug}" class="underline"
-        >{capitalize(model.structureInfo.name)}</a
-      >
+      <a href="/structures/{model.structureInfo.slug}" class="underline">
+        {capitalize(model.structureInfo.name)}
+      </a>
     </strong>
   </div>
 

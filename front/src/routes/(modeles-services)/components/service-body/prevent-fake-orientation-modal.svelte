@@ -32,8 +32,10 @@
       Nous vous invitons à consulter notre <a
         href={URL_DOCUMENTATION_ORIENTATION}
         target="_blank"
-        class="text-magenta-cta underline">documentation</a
-      > ou voir la vidéo de présentation pour comprendre l’utilisation du formulaire
+        class="text-magenta-cta underline"
+      >
+        documentation
+      </a> ou voir la vidéo de présentation pour comprendre l’utilisation du formulaire
       d’orientation.
     </p>
     {#snippet footer()}

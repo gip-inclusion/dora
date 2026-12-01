@@ -51,20 +51,26 @@
             target="_blank"
             title="Ouverture dans une nouvelle fenêtre"
             rel="noopener"
-            href="https://gouvernement.fr">gouvernement.fr</a
+            href="https://gouvernement.fr"
           >
+            gouvernement.fr
+          </a>
           <a
             target="_blank"
             title="Ouverture dans une nouvelle fenêtre"
             rel="noopener"
-            href="https://service-public.fr">service-public.fr</a
+            href="https://service-public.fr"
           >
+            service-public.fr
+          </a>
           <a
             target="_blank"
             title="Ouverture dans une nouvelle fenêtre"
             rel="noopener"
-            href="https://data.gouv.fr">data.gouv.fr</a
+            href="https://data.gouv.fr"
           >
+            data.gouv.fr
+          </a>
         </div>
       </div>
     </div>

@@ -17,5 +17,6 @@
   {href}
   title="Ouverture dans une nouvelle fenêtre"
   rel="noopener noreferrer ugc"
-  >{label}{#if withIcon}<ExternalLinkIcon />{/if}</a
 >
+  {label}{#if withIcon}<ExternalLinkIcon />{/if}
+</a>

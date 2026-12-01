@@ -113,22 +113,22 @@
           {#if currentLocation === "structure-informations"}
             <span class="font-bold" aria-current="page">
               <span class="hidden lg:inline">
-                Structure&nbsp;•&nbsp;</span
-              >{structure.name}
+                Structure&nbsp;•&nbsp;
+              </span>{structure.name}
             </span>
           {:else}
             <a href="/structures/{structure.slug}">
               <span class="hidden lg:inline">
-                Structure&nbsp;•&nbsp;</span
-              >{structure.name}
+                Structure&nbsp;•&nbsp;
+              </span>{structure.name}
             </a>
           {/if}
         {:else}
           <span class="print:text-france-blue hidden lg:inline">
             Structure&nbsp;•&nbsp;
-          </span><span class="print:text-france-blue lg:inline"
-            >{structure.name}</span
-          >
+          </span><span class="print:text-france-blue lg:inline">
+            {structure.name}
+          </span>
         {/if}
       </li>
     {/if}
@@ -137,13 +137,15 @@
       <li>
         {#if currentLocation === "service"}
           <span class="font-bold" aria-current="page">
-            <span class="hidden lg:inline">Service&nbsp;•&nbsp;</span
-            >{service.name}
+            <span class="hidden lg:inline">
+              Service&nbsp;•&nbsp;
+            </span>{service.name}
           </span>
         {:else}
           <a href="/services/{service.slug}">
-            <span class="hidden lg:inline">Service&nbsp;•&nbsp;</span
-            >{service.name}
+            <span class="hidden lg:inline">
+              Service&nbsp;•&nbsp;
+            </span>{service.name}
           </a>
         {/if}
       </li>
@@ -178,13 +180,15 @@
       <li>
         {#if currentLocation === "model"}
           <span class="font-bold" aria-current="page">
-            <span class="hidden lg:inline">Modèle&nbsp;•&nbsp;</span
-            >{model.name}
+            <span class="hidden lg:inline">
+              Modèle&nbsp;•&nbsp;
+            </span>{model.name}
           </span>
         {:else}
           <a href="/modeles/{model.slug}">
-            <span class="hidden lg:inline">Modèle&nbsp;•&nbsp;</span
-            >{model.name}
+            <span class="hidden lg:inline">
+              Modèle&nbsp;•&nbsp;
+            </span>{model.name}
           </a>
         {/if}
       </li>

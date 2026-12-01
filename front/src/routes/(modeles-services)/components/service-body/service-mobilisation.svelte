@@ -97,15 +97,15 @@
         <h3 class="text-f18 font-bold text-white">Données de contact</h3>
         {#if service.contactInfoFilled && !service.isContactInfoPublic && !isAuthenticated()}
           <span class="text-f16">
-            <a href={loginHref} class="font-bold underline"
-              >Connectez-vous à Dora</a
-            > pour afficher le contact du service
+            <a href={loginHref} class="font-bold underline">
+              Connectez-vous à Dora
+            </a> pour afficher le contact du service
           </span>
           <span class="text-f16">ou</span>
           <span class="text-f16">
-            <a href={structureHref} class="font-bold underline"
-              >Contactez la structure</a
-            >
+            <a href={structureHref} class="font-bold underline">
+              Contactez la structure
+            </a>
           </span>
         {:else}
           <span class="text-f16">

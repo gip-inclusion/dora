@@ -36,14 +36,18 @@
               Collaborateurs•trices
             </a>
           {/if}
-          {#if data.structure.pendingMembers.length}| <a href="#pending-collabs"
-              >Collaborateurs•trices en attente</a
-            >{/if}
-          {#if data.structure.branches.length}| <a href="#branches">Antennes</a
-            >{/if}
+          {#if data.structure.pendingMembers.length}| <a
+              href="#pending-collabs"
+            >
+              Collaborateurs•trices en attente
+            </a>{/if}
+          {#if data.structure.branches.length}| <a href="#branches">
+              Antennes
+            </a>{/if}
           {#if data.structure.models.length}| <a href="#models">Modèles</a>{/if}
-          {#if data.structure.services.length}| <a href="#services">Services</a
-            >{/if}
+          {#if data.structure.services.length}| <a href="#services">
+              Services
+            </a>{/if}
         </span>
       </h2>
       <div class="gap-s4 text-f16 flex flex-row items-center font-bold">
@@ -91,8 +95,10 @@
         href={data.structure.url}
         class="underline"
         target="_blank"
-        rel="noopener ugc">{data.structure.url}</a
+        rel="noopener ugc"
       >
+        {data.structure.url}
+      </a>
     </InfoLine>
 
     <InfoLine condition={data.structure.source}>

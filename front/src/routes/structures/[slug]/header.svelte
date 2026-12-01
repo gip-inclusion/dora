@@ -106,9 +106,9 @@
         <HomeSmileLineBuildings size="16" />
         <strong>
           Structure parente&#8239;:
-          <a href="/structures/{structure.parentSlug}" class="underline"
-            >{capitalize(structure.parentName)}</a
-          >
+          <a href="/structures/{structure.parentSlug}" class="underline">
+            {capitalize(structure.parentName)}
+          </a>
         </strong>
       </div>
     {/if}

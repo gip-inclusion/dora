@@ -7,8 +7,8 @@
   let { resultCount, cityLabel }: Props = $props();
 </script>
 
-<span
-  >{resultCount > 0 ? resultCount : "Aucun"}
+<span>
+  {resultCount > 0 ? resultCount : "Aucun"}
   {resultCount > 1 ? "services" : "service"}
-  à proximité de <b>{cityLabel}</b></span
->
+  à proximité de <b>{cityLabel}</b>
+</span>

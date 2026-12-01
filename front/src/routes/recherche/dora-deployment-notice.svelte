@@ -13,7 +13,9 @@
     <a
       href="https://tally.so/r/nGegBe"
       target="_blank"
-      class="text-magenta-cta underline">contribuer au référencement</a
-    > des services qui ne sont pas encore renseignés sur DORA.
+      class="text-magenta-cta underline"
+    >
+      contribuer au référencement
+    </a> des services qui ne sont pas encore renseignés sur DORA.
   </p>
 </Notice>

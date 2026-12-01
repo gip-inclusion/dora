@@ -242,8 +242,9 @@
                               target="_blank"
                               rel="nofollow noopener ugc"
                               class="underline"
-                              >{formatFilePath(attachment.name)}</a
                             >
+                              {formatFilePath(attachment.name)}
+                            </a>
                           </li>
                         {/each}
                       </ul>

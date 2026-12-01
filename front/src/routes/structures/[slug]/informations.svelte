@@ -172,8 +172,10 @@
               </h4>
               <a
                 class="text-gray-text break-all underline"
-                href="mailto:{structure.email}">{structure.email}</a
+                href="mailto:{structure.email}"
               >
+                {structure.email}
+              </a>
             </div>
           {/if}
 

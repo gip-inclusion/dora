@@ -63,8 +63,10 @@
           href={accesslibreUrl}
           target="_blank"
           title="Ouverture dans une nouvelle fenêtre"
-          rel="noopener ugc">Acceslibre</a
+          rel="noopener ugc"
         >
+          Acceslibre
+        </a>
         et copiez l’url dans le champ ci-dessous.
       </small>
     </div>

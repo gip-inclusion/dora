@@ -19,8 +19,10 @@
         class="text-magenta-cta underline"
         target="_blank"
         title="Ouverture dans une nouvelle fenêtre"
-        rel="noopener">{URL_HELP_SITE}</a
-      >).
+        rel="noopener"
+      >
+        {URL_HELP_SITE}
+      </a>).
     </p>
 
     <p class="text-f16">

@@ -15,8 +15,8 @@
 
 {#if showFeedbackModal && showFeedbackModal()}
   <div>
-    <button class="text-gray-text underline" {onclick}
-      >Signalez-nous toute erreur ou suggestion de modification.</button
-    >
+    <button class="text-gray-text underline" {onclick}>
+      Signalez-nous toute erreur ou suggestion de modification.
+    </button>
   </div>
 {/if}

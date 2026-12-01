@@ -49,9 +49,9 @@
   {/if}
 
   {#if label || children}
-    <span class:truncate
-      >{#if children}{@render children()}{:else}{label}{/if}</span
-    >
+    <span class:truncate>
+      {#if children}{@render children()}{:else}{label}{/if}
+    </span>
   {/if}
 </div>
 
