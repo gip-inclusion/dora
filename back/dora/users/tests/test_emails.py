@@ -101,7 +101,7 @@ class SendWeeklyDepartmentManagerEmail(TestCase):
             "[LOCAL] Vous avez des structures à modérer cette semaine",
         )
         self.assertIn(
-            f"<p>À valider :</p><ul><li>{structure_awaiting_moderation.name}</li></ul>",
+            f'<p style="margin-top: 0;">À valider :</p><ul style="margin-top: 0;"><li>{structure_awaiting_moderation.name}</li></ul>',
             mail.outbox[0].body,
         )
         self.assertIn("1 structure(s) en attente", mail.outbox[0].body)
@@ -124,7 +124,7 @@ class SendWeeklyDepartmentManagerEmail(TestCase):
             "[LOCAL] Vous avez des structures à modérer cette semaine",
         )
         self.assertIn(
-            f"<p>Sans utilisateur :</p><ul><li>{orphaned_structure.name}</li></ul>",
+            f'<p style="margin-top: 0;">Sans utilisateur :</p><ul style="margin-top: 0;"><li>{orphaned_structure.name}</li></ul>',
             mail.outbox[0].body,
         )
         self.assertIn("1 structure(s) en attente", mail.outbox[0].body)
@@ -194,9 +194,8 @@ class SendWeeklyDepartmentManagerEmail(TestCase):
             "[LOCAL] Vous avez des structures à modérer cette semaine",
         )
         self.assertIn(
-            "<p>À valider :</p><ul><li>Beta</li><li>Delta</li>"
-            "</ul><p>Sans utilisateur :</p>"
-            "<ul><li>Alpha</li><li>Gamma</li></ul></p>",
+            '<p style="margin-top: 0;">À valider :</p><ul style="margin-top: 0;"><li>Beta</li><li>Delta</li></ul>'
+            '<p style="margin-top: 0;">Sans utilisateur :</p><ul style="margin-top: 0;"><li>Alpha</li><li>Gamma</li></ul>',
             mail.outbox[0].body,
         )
         self.assertIn("4 structure(s) en attente", mail.outbox[0].body)

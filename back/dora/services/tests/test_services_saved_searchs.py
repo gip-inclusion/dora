@@ -488,7 +488,7 @@ class ServiceSavedSearchNotificationTestCase(APITestCase):
             mail.outbox[0].subject,
             "[LOCAL] Il y a de nouveaux services correspondant à votre alerte",
         )
-        self.assertIn("pour la thématique &quot;cat1", mail.outbox[0].body)
+        self.assertIn('pour la thématique "cat1', mail.outbox[0].body)
         self.assertIn(f"<strong>{self.service_name}</strong>", mail.outbox[0].body)
 
     def test_get_create_notification_with_category_and_subcategories(self):
@@ -533,7 +533,7 @@ class ServiceSavedSearchNotificationTestCase(APITestCase):
             mail.outbox[0].subject,
             "[LOCAL] Il y a de nouveaux services correspondant à votre alerte",
         )
-        self.assertIn("pour la thématique &quot;cat1", mail.outbox[0].body)
+        self.assertIn('pour la thématique "cat1', mail.outbox[0].body)
         self.assertIn(
             "pour le(s) besoin(s) : cat1--sub1, cat1--sub2", mail.outbox[0].body
         )
@@ -584,7 +584,7 @@ class ServiceSavedSearchNotificationTestCase(APITestCase):
             mail.outbox[0].subject,
             "[LOCAL] Il y a de nouveaux services correspondant à votre alerte",
         )
-        self.assertIn("pour la thématique &quot;cat1", mail.outbox[0].body)
+        self.assertIn('pour la thématique "cat1', mail.outbox[0].body)
         self.assertIn(
             "pour le(s) besoin(s) : cat1--sub1, cat1--sub2", mail.outbox[0].body
         )
@@ -644,7 +644,7 @@ class ServiceSavedSearchNotificationTestCase(APITestCase):
             mail.outbox[0].subject,
             "[LOCAL] Il y a de nouveaux services correspondant à votre alerte",
         )
-        self.assertIn("pour la thématique &quot;cat1", mail.outbox[0].body)
+        self.assertIn('pour la thématique "cat1', mail.outbox[0].body)
         self.assertIn(
             "pour le(s) besoin(s) : cat1--sub1, cat1--sub2", mail.outbox[0].body
         )
