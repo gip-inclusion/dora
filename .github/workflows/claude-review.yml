@@ -1,0 +1,89 @@
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions: {}
+
+jobs:
+  code-review:
+    name: Revue de code
+    # Ni brouillons, ni PR de bots (Dependabot), ni PR de forks (qui n'ont pas accès aux secrets).
+    if: >-
+      !github.event.pull_request.draft
+      && github.event.pull_request.user.type != 'Bot'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # Le secret ANTHROPIC_API_KEY est rangé dans cet environment, réservé à ce job.
+    environment: claude
+    timeout-minutes: 60
+    # Un nouveau push rend caduque la relecture du précédent.
+    concurrency:
+      group: claude-review-code-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    # Le GITHUB_TOKEN du job remplace l'app GitHub Claude : ses droits se limitent à ceux-ci.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Le commit de tête de la PR (et non le commit de fusion) : les numéros de ligne sont ceux
+          # des commentaires inline.
+          ref: ${{ github.event.pull_request.head.sha }}
+          # Tout l'historique pour git log/blame, le contenu des fichiers étant récupéré à la demande.
+          fetch-depth: 0
+          filter: blob:none
+      - uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }} # commentaires publiés par `github-actions[bot]`
+          # Prompt versionné, adapté du plugin officiel : voir .claude/commands/review-pr.md
+          prompt: "/review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
+          # Les outils de lecture sont accordés par la commande ; ceux qui publient ou lisent les commentaires
+          # ne le sont qu'ici, limités à la PR relue.
+          claude_args: |
+            --max-turns 60
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment ${{ github.event.pull_request.number }} --body:*),Bash(gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments)"
+
+  security-review:
+    name: Revue de sécurité
+    # Mêmes filtres que la revue de code.
+    if: >-
+      !github.event.pull_request.draft
+      && github.event.pull_request.user.type != 'Bot'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: claude
+    timeout-minutes: 60
+    concurrency:
+      group: claude-review-security-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+      # Le skill security-review compare la branche à origin/HEAD : on le fait pointer sur la base de la PR.
+      - name: Pointer origin/HEAD sur la branche de base
+        run: git remote set-head origin "$BASE_REF"
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+      - uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }} # commentaires publiés par `github-actions[bot]`
+          # Prompt versionné : voir .claude/commands/security-review-pr.md
+          prompt: "/security-review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
+          # Les outils de lecture sont accordés par la commande ; ceux qui publient ou lisent les commentaires
+          # ne le sont qu'ici, limités à la PR relue.
+          claude_args: |
+            --max-turns 60
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment ${{ github.event.pull_request.number }} --body:*),Bash(gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments)"

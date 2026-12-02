@@ -1,3 +1,0 @@
-[model]
-url = "https://api.anthropic.com"
-name = "claude-opus-5-5"
