@@ -8,7 +8,7 @@ Le projet est en français : commentaires, documentation, messages de commit, ti
 
 ## Vérifications
 
-Lancer avant de proposer une modification ce que la CI vérifie dans la partie concernée :
+Avant de proposer une modification, lancer ce que la CI vérifie dans la partie concernée :
 
 - `back/` : `make quality` (compilation, ruff, `manage.py check`, migrations manquantes, djhtml) et `make test`. `make fix` corrige le formatage et le lint.
 - `front/` : `npm run format:check`, `npm run lint`, `npm run test`, `npm run build`.
