@@ -15,7 +15,7 @@ jobs:
       && github.event.pull_request.user.type != 'Bot'
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    # Le secret ANTHROPIC_API_KEY est rangé dans cet environment, réservé à ce job.
+    # Le secret CLAUDE_CODE_OAUTH_TOKEN est rangé dans cet environment, réservé à ce job.
     environment: claude
     timeout-minutes: 60
     # Un nouveau push rend caduque la relecture du précédent.
@@ -38,7 +38,7 @@ jobs:
           filter: blob:none
       - uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }} # commentaires publiés par `github-actions[bot]`
           # Prompt versionné, adapté du plugin officiel : voir .claude/commands/review-pr.md
           prompt: "/review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
@@ -78,7 +78,7 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
       - uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }} # commentaires publiés par `github-actions[bot]`
           # Prompt versionné : voir .claude/commands/security-review-pr.md
           prompt: "/security-review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
