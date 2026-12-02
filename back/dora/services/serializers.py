@@ -479,6 +479,19 @@ class ServiceSerializer(serializers.ModelSerializer):
     def get_zone_eligibilite_display(self, obj):
         return get_zone_eligibilite_choices(obj.zone_eligibilite)
 
+    def validate_status(self, value):
+        # Les suggestions venaient de la fonctionnalité de suggestion de services,
+        # retirée (#544) : plus aucun parcours n’en crée. Comme seules les suggestions
+        # peuvent être supprimées (cf. `ServicePermission`), accepter ce statut
+        # permettrait de contourner cette règle.
+        if value == ServiceStatus.SUGGESTION and (
+            self.instance is None or self.instance.status != ServiceStatus.SUGGESTION
+        ):
+            raise serializers.ValidationError(
+                "Le statut suggestion n’est plus utilisable."
+            )
+        return value
+
     def validate(self, data):
         user = self.context.get("request").user
         structure = data.get("structure") or self.instance.structure
