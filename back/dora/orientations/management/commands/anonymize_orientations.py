@@ -58,6 +58,8 @@ class Command(BaseCommand):
                 beneficiary_email="",
                 beneficiary_france_travail_number="",
                 beneficiary_other_contact_method="",
+                beneficiary_contact_preferences=[],
+                beneficiary_availability=None,
                 # Les fichiers, désormais non référencés, sont supprimés du
                 # stockage par la commande `delete_orphaned_uploads`.
                 beneficiary_attachments=[],

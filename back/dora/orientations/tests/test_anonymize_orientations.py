@@ -1,5 +1,5 @@
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 from io import StringIO
 
 from django.conf import settings
@@ -10,7 +10,7 @@ from freezegun import freeze_time
 from model_bakery import baker
 
 from dora.core.test_utils import make_orientation
-from dora.orientations.models import EmploisOrientationData
+from dora.orientations.models import ContactPreference, EmploisOrientationData
 
 
 class AnonymizeOrientationsTestCase(TestCase):
@@ -139,6 +139,8 @@ def test_should_anonymize_sensitive_and_free_text_fields():
         requirements=["Bénéficiaire du RSA"],
         orientation_reasons="Jean Dupont, 12 rue de la Paix",
         beneficiary_other_contact_method="Via sa sœur au 0601020304",
+        beneficiary_contact_preferences=[ContactPreference.PHONE],
+        beneficiary_availability=date(2026, 1, 2),
         beneficiary_attachments=["abc/CV_Jean_Dupont.pdf"],
         di_contact_phone="0601020304",
     )
@@ -151,6 +153,8 @@ def test_should_anonymize_sensitive_and_free_text_fields():
     assert orientation.requirements == []
     assert orientation.orientation_reasons == ""
     assert orientation.beneficiary_other_contact_method == ""
+    assert orientation.beneficiary_contact_preferences == []
+    assert orientation.beneficiary_availability is None
     assert orientation.beneficiary_attachments == []
     assert orientation.di_contact_phone == ""
 
