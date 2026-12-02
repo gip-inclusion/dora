@@ -23,6 +23,7 @@ Avant de proposer une modification, lancer ce que la CI vérifie dans la partie 
 
 - Svelte 5 en mode runes uniquement (`$props()`, `$state()`…), jamais la syntaxe Svelte 4 (`export let`, `$:`).
 - Les nouveaux appels à l'API passent par `src/lib/requests/`.
+- Dans le texte affiché aux utilisateurs : apostrophe courbe (`’`), et espace fine insécable (U+202F, `&#8239;` en HTML) avant `:`, `;`, `!`, `?` et à l'intérieur des guillemets « ».
 
 ## Pull requests
 
