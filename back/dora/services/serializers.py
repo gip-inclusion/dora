@@ -575,6 +575,9 @@ class ServiceSerializer(serializers.ModelSerializer):
             data["mobilisation_modes"] = [
                 mode for mode in mobilisation_modes if mode != MOBILISATION_LINK_MODE
             ]
+            # Le lien est dérivé, et posé par `_sync_emplois_form_link()` après
+            # l'enregistrement : ici l'instance n'existe pas encore à la création, et
+            # `status` / `contact_email` peuvent ne pas être dans la requête.
             data["mobilisation_link"] = None
         elif MOBILISATION_LINK_MODE in mobilisation_modes and not mobilisation_link:
             # Sans formulaire Dora, le mode n'a de sens qu'avec un lien personnalisé :
@@ -604,6 +607,39 @@ class ServiceSerializer(serializers.ModelSerializer):
             )
 
         return data
+
+    def save(self, **kwargs):
+        service = super().save(**kwargs)
+        self._sync_emplois_form_link(service)
+        return service
+
+    def _sync_emplois_form_link(self, service):
+        """
+        Pose le lien vers le formulaire d'orientation interne des emplois sur les
+        services orientables qui utilisent le formulaire Dora.
+
+        Le calcul a lieu après l'enregistrement, et non dans `validate()` : l'identifiant
+        n'existe pas avant la création, les modes M2M ne sont posés qu'à ce moment, et
+        l'orientabilité dépend de `status`, `contact_email` et de la structure, qu'une
+        requête partielle ne contient pas forcément. Un service qui cesse d'être
+        orientable perd donc aussi son lien.
+        """
+
+        # Un modèle n'est jamais orientable, et le lien porte l'identifiant du service :
+        # ses copies hériteraient d'un lien pointant vers le modèle.
+        if service.is_model:
+            return
+
+        # Hors formulaire Dora, `mobilisation_link` est une saisie de l'utilisateur :
+        # elle ne nous appartient pas.
+        if not service.coach_orientation_modes.filter(value=DORA_FORM).exists():
+            return
+
+        link = service.get_emplois_form_url() if service.is_orientable() else None
+
+        if service.mobilisation_link != link:
+            service.mobilisation_link = link
+            service.save(update_fields=["mobilisation_link"])
 
     def _validate_custom_choice(self, field, data, user, user_structures, structure):
         values = data[field]

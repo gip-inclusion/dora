@@ -11,7 +11,13 @@ from dora.core.test_utils import (
     make_service,
     make_structure,
 )
-from dora.services.models import Bookmark, CoachOrientationMode, ServiceSource
+from dora.services.enums import ServiceStatus
+from dora.services.models import (
+    Bookmark,
+    CoachOrientationMode,
+    Service,
+    ServiceSource,
+)
 from dora.services.serializers import (
     DORA_FORM,
     MOBILISATION_LINK_MODE,
@@ -207,6 +213,160 @@ def test_mobilisation_link_mode_without_link_nor_dora_form_is_rejected(
 
     assert not serializer.is_valid()
     assert "mobilisation_link" in serializer.errors
+
+
+@pytest.fixture
+def orientable_dora_form_service():
+    # Orientable : publié, avec un e-mail de contact, dans une structure qui n'a pas
+    # désactivé le formulaire d'orientation.
+    user = baker.make("users.User", is_valid=True)
+    service = make_published_service(
+        structure=make_structure(user), contact_email="contact@email.com"
+    )
+    service.coach_orientation_modes.set(
+        CoachOrientationMode.objects.filter(value=DORA_FORM)
+    )
+    assert service.is_orientable(), "la fixture doit être orientable"
+    return service, user
+
+
+def test_dora_form_write_sets_emplois_form_link(orientable_dora_form_service):
+    service, user = orientable_dora_form_service
+
+    serializer = serialize_dora_form_write(
+        service,
+        user,
+        {"mobilisation_modes": [MOBILISATION_LINK_MODE, "telephoner"]},
+    )
+
+    assert serializer.is_valid(), serializer.errors
+    saved = serializer.save()
+
+    assert saved.mobilisation_link == service.get_emplois_form_url()
+    saved.refresh_from_db()
+    assert saved.mobilisation_link == service.get_emplois_form_url()
+
+
+def test_dora_form_write_sets_no_link_when_not_orientable(editable_service):
+    # `editable_service` n'est pas publié, donc pas orientable.
+    service, user = editable_service
+    assert not service.is_orientable()
+
+    serializer = serialize_dora_form_write(
+        service,
+        user,
+        {"coach_orientation_modes": [DORA_FORM], "mobilisation_modes": []},
+    )
+
+    assert serializer.is_valid(), serializer.errors
+    saved = serializer.save()
+
+    assert saved.mobilisation_link is None
+
+
+def test_publishing_a_dora_form_service_sets_emplois_form_link(editable_service):
+    # L'orientabilité dépend de `status`, qui ne fait pas partie des champs déclenchant
+    # `_validate_dora_form` : le lien doit quand même être posé.
+    service, user = editable_service
+    service.contact_email = "contact@email.com"
+    service.save()
+    service.coach_orientation_modes.set(
+        CoachOrientationMode.objects.filter(value=DORA_FORM)
+    )
+
+    serializer = serialize_dora_form_write(
+        service, user, {"status": ServiceStatus.PUBLISHED.value}
+    )
+
+    assert serializer.is_valid(), serializer.errors
+    saved = serializer.save()
+
+    saved.refresh_from_db()
+    assert saved.mobilisation_link == service.get_emplois_form_url()
+
+
+def test_unpublishing_a_dora_form_service_clears_emplois_form_link(
+    orientable_dora_form_service,
+):
+    # Pendant du test précédent : un service qui cesse d'être orientable ne doit pas
+    # garder un lien qui n'oriente plus.
+    service, user = orientable_dora_form_service
+    service.mobilisation_link = service.get_emplois_form_url()
+    service.save()
+
+    serializer = serialize_dora_form_write(
+        service, user, {"status": ServiceStatus.DRAFT.value}
+    )
+
+    assert serializer.is_valid(), serializer.errors
+    saved = serializer.save()
+
+    saved.refresh_from_db()
+    assert saved.mobilisation_link is None
+
+
+def test_custom_mobilisation_link_survives_an_unrelated_write(editable_service):
+    # Hors formulaire Dora, le lien appartient à l'utilisateur : aucune écriture ne doit
+    # le remplacer ni l'effacer.
+    service, user = editable_service
+    service.mobilisation_link = "https://exemple.fr/mon-formulaire"
+    service.mobilisation_modes = [MOBILISATION_LINK_MODE]
+    service.save()
+
+    serializer = serialize_dora_form_write(service, user, {"name": "Nouveau nom"})
+
+    assert serializer.is_valid(), serializer.errors
+    saved = serializer.save()
+
+    saved.refresh_from_db()
+    assert saved.mobilisation_link == "https://exemple.fr/mon-formulaire"
+
+
+def test_creating_a_dora_form_service_sets_no_link(api_client):
+    # À la création, le sérialiseur n'a pas d'instance : le lien est posé après
+    # l'enregistrement. Un service créé est en brouillon, donc pas encore orientable.
+    user = baker.make("users.User", is_valid=True)
+    structure = make_structure(user)
+    api_client.force_authenticate(user=user)
+
+    response = api_client.post(
+        "/services/",
+        {
+            "structure": structure.slug,
+            "name": "Mon service",
+            "contact_email": "contact@email.com",
+            "coach_orientation_modes": [DORA_FORM],
+        },
+    )
+
+    assert response.status_code == 201, response.data
+    service = Service.objects.get(slug=response.data["slug"])
+    assert service.mobilisation_link is None
+
+
+def test_model_never_gets_an_emplois_form_link():
+    # Le lien porte l'identifiant du service : un modèle qui en recevrait un le
+    # transmettrait à ses copies, qui pointeraient alors vers le modèle.
+    user = baker.make("users.User", is_valid=True)
+    model = make_model(
+        structure=make_structure(user), contact_email="contact@email.com"
+    )
+
+    request = APIRequestFactory().patch(f"/models/{model.slug}/")
+    force_authenticate(request, user=user)
+    request.user = user
+    serializer = ServiceModelSerializer(
+        instance=model,
+        data={"coach_orientation_modes": [DORA_FORM]},
+        partial=True,
+        context={"request": request},
+    )
+
+    assert serializer.is_valid(), serializer.errors
+    saved = serializer.save()
+
+    saved.refresh_from_db()
+    assert saved.mobilisation_link is None
 
 
 def test_dora_form_representation_reinjects_mobilisation_link_mode(editable_service):

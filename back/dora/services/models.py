@@ -736,6 +736,9 @@ class Service(models.Model):
     def get_dora_form_url(self):
         return f"{self.get_frontend_url()}/orienter"
 
+    def get_emplois_form_url(self):
+        return f"{settings.EMPLOIS_FRONTEND_URL}/insertion/orientations/dora--{self.id}/job-seeker"
+
     def get_admin_url(self):
         admin_path = reverse("admin:services_service_change", args=[self.id])
         return f"{settings.BACKEND_URL}{admin_path}"

@@ -119,3 +119,16 @@ def test_model_is_left_untouched():
 
     assert model.mobilisation_link is None
     assert model.sync_checksum == checksum_before
+
+
+def test_migration_url_matches_the_model_method():
+    # La formule est figée dans la migration, et donc dupliquée de
+    # `Service.get_emplois_form_url()`. Les deux doivent rester identiques tant que
+    # le format d'URL ne change pas volontairement : ce test est le signal du jour où
+    # il change, pour que la migration ne soit pas modifiée avec lui.
+    service = make_service()
+
+    assert (
+        recompute_migration.get_emplois_orientation_form_url(service.pk)
+        == service.get_emplois_form_url()
+    )
