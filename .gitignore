@@ -9,5 +9,7 @@
 .envrc
 *.logs
 .cursor
-.claude
+.claude/*
+!.claude/commands/
 mise.toml
+CLAUDE.local.md
