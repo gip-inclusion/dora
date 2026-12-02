@@ -27,11 +27,7 @@ export async function handleInboundNexusAutoLogin(url: URL, token?: string) {
     },
   });
 
-  if (response.status === 204) {
-    return;
-  }
-
-  if (response.ok) {
+  if (response.ok && response.status !== 204) {
     const data = await response.json();
     if (data.redirectUrl) {
       // URL construite par l'API : son endpoint OIDC si l'utilisateur n'est pas
@@ -40,6 +36,11 @@ export async function handleInboundNexusAutoLogin(url: URL, token?: string) {
       redirect(302, data.redirectUrl, { external: true });
     }
   }
+
+  // Le jeton ne doit pas rester dans l'URL affichée, que Matomo transmet.
+  // Un seul `/` en tête : `//hote/` serait une redirection vers un autre site
+  const path = url.pathname.replace(/^\/+/, "/");
+  redirect(302, path + url.search);
 }
 
 export function generateOutboundNexusAutoLoginUrl(url: URL | string) {
