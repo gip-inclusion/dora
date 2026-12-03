@@ -1,4 +1,5 @@
 import uuid
+from datetime import timedelta
 from typing import Optional
 
 from django.conf import settings
@@ -61,7 +62,18 @@ def make_unique_slug(instance, value, length=20):
     return unique_slug
 
 
+# Durée de validité d'une invitation envoyée par un administrateur,
+# alignée sur le cycle de relances des invitations (`InvitedUsersTask`)
+INVITATION_MAX_AGE = timedelta(days=120)
+
+
 class StructurePutativeMemberQuerySet(models.QuerySet):
+    def expired_invitations(self):
+        return self.filter(
+            invited_by_admin=True,
+            creation_date__lte=timezone.now() - INVITATION_MAX_AGE,
+        )
+
     def invited_by_admin(self):
         # essentiellement pour notifications
         return self.filter(

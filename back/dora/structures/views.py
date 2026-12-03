@@ -264,6 +264,12 @@ class StructurePutativeMemberViewset(viewsets.ModelViewSet):
         if not structure.can_edit_members(request.user):
             raise exceptions.PermissionDenied
 
+        # Le renvoi renouvelle la durée de validité de l'invitation.
+        # Pour un compte non validé, `InvitedUsersTask` garde son propre calendrier
+        # de relances et supprime l'invitation 120 jours après le début de celui-ci.
+        member.creation_date = timezone.now()
+        member.save(update_fields=["creation_date"])
+
         send_invitation_email(
             member,
             request_user.get_full_name(),

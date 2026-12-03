@@ -37,6 +37,10 @@
       "size": "S"
     },
     {
+      "command": "30 6 * * * tools/delete-expired-invitations.sh",
+      "size": "S"
+    },
+    {
       "command": "0 4 * * * tools/delete-orphaned-uploads.sh",
       "size": "S"
     }
