@@ -13,6 +13,7 @@ function callLoad(next: string | null, token: string | null = "un-token") {
   return load({
     cookies: { get: () => token ?? undefined },
     url,
+    getClientAddress: () => "203.0.113.9",
     // le wrapper Sentry a besoin de ces propriétés de l'événement
     request: new Request(url),
     route: { id: "/nexus/auto-login" },
@@ -52,6 +53,17 @@ describe("auto-connexion Nexus sortante", () => {
     expect(await capture(PLATEFORME_URL)).toEqual({
       location: `${PLATEFORME_URL}&auto_login=jwt`,
     });
+  });
+
+  test("transmet l’IP du visiteur à l’API", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+
+    await capture(PLATEFORME_URL);
+
+    const [, init] = vi.mocked(fetch).mock.calls[0];
+    const headers = new Headers(init?.headers as HeadersInit);
+    expect(headers.get("X-Forwarded-For")).toBe("203.0.113.9");
+    expect(headers.get("Authorization")).toBe("Token un-token");
   });
 
   test("redirige quand même vers La plateforme si l’auto-connexion échoue", async () => {
