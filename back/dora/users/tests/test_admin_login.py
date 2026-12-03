@@ -75,15 +75,13 @@ def last_log():
     return ActionLog.objects.order_by("created_at").last()
 
 
-def test_login_blocked_after_max_failures_by_email(client, staff_user):
-    for i in range(settings.ADMIN_LOGIN_MAX_FAILURES_PER_EMAIL):
+def test_failures_from_other_ips_do_not_block_account(client, staff_user):
+    for i in range(settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP):
         login(client, staff_user.email, "mauvais", ip=f"10.0.0.{i}")
 
     response = login(client, staff_user.email, PASSWORD, ip="10.0.1.1")
 
-    assert response.status_code == 200
-    assert "Trop de tentatives" in response.content.decode()
-    assert last_log().payload["blocked"]
+    assert response.status_code == 302
 
 
 def test_login_blocked_after_max_failures_by_ip(client, staff_user):
@@ -110,26 +108,14 @@ def test_blocked_attempts_are_logged_outside_action_log(client, staff_user, capl
     assert staff_user.email not in record.getMessage()
 
 
-def test_successful_login_resets_email_counter(client, staff_user):
-    for i in range(settings.ADMIN_LOGIN_MAX_FAILURES_PER_EMAIL - 1):
-        login(client, staff_user.email, "mauvais", ip=f"10.0.0.{i}")
-    login(client, staff_user.email, PASSWORD, ip="10.0.1.1")
-    client.logout()
+def test_empty_password_is_not_counted(client, staff_user):
+    for _ in range(settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP - 1):
+        login(client, staff_user.email, "mauvais")
 
-    login(client, staff_user.email, "mauvais", ip="10.0.2.1")
-    response = login(client, staff_user.email, PASSWORD, ip="10.0.3.1")
-
-    assert response.status_code == 302
-
-
-def test_empty_password_is_neither_counted_nor_resets_counter(client, staff_user):
-    for i in range(settings.ADMIN_LOGIN_MAX_FAILURES_PER_EMAIL - 1):
-        login(client, staff_user.email, "mauvais", ip=f"10.0.0.{i}")
-
-    response = login(client, staff_user.email, "", ip="10.0.1.1")
+    response = login(client, staff_user.email, "")
     assert response.status_code == 200
-    login(client, staff_user.email, "mauvais", ip="10.0.2.1")
-    response = login(client, staff_user.email, PASSWORD, ip="10.0.3.1")
+    login(client, staff_user.email, "mauvais")
+    response = login(client, staff_user.email, PASSWORD)
 
     assert "Trop de tentatives" in response.content.decode()
 
