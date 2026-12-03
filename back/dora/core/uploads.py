@@ -30,6 +30,11 @@ def save_orientation_attachment(filename: str, file_obj: UploadedFile) -> str:
     return _save_document(filename, file_obj, "#orientations")
 
 
+def structure_document_prefix(structure_id) -> str:
+    """Préfixe des clés des documents déposés par une structure."""
+    return f"{settings.ENVIRONMENT}/{structure_id}/"
+
+
 def save_structure_document(filename: str, file_obj: UploadedFile, structure_id) -> str:
     return _save_document(
         filename, file_obj, str(structure_id), structure_id=structure_id
