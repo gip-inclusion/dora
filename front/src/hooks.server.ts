@@ -70,7 +70,11 @@ export const handle: Handle = sequence(
     }
 
     const token = event.cookies.get(TOKEN_KEY);
-    await handleInboundNexusAutoLogin(event.url, token);
+    await handleInboundNexusAutoLogin(
+      event.url,
+      event.getClientAddress(),
+      token
+    );
 
     const response = await resolve(event);
 

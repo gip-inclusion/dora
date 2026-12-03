@@ -1,11 +1,16 @@
 import { redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "@sveltejs/kit";
 import { API_URL, CANONICAL_URL } from "#lib/env.ts";
+import { setClientIpHeaders } from "#lib/server/client-ip.ts";
 import { TOKEN_KEY, AUTH_STATE_KEY } from "#lib/utils/auth.ts";
 import { log, logException } from "#lib/utils/logger.ts";
 import { getNextPage } from "../utils";
 
-export const GET: RequestHandler = async ({ url, cookies }) => {
+export const GET: RequestHandler = async ({
+  url,
+  cookies,
+  getClientAddress,
+}) => {
   const code = url.searchParams.get("code");
 
   if (!code) {
@@ -15,14 +20,18 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
   }
 
   const tokenExchangeUrl = `${API_URL}/auth/token-exchange/`;
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    Accept: "application/json; version=1.0",
+  });
+  // Sans l'IP du visiteur, le back décompte l'appel sur le quota anonyme de
+  // l'adresse du front, commun à tous les visiteurs
+  setClientIpHeaders(headers, getClientAddress());
   let response: Response;
   try {
     response = await fetch(tokenExchangeUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json; version=1.0",
-      },
+      headers,
       body: JSON.stringify({ code }),
     });
   } catch (err) {

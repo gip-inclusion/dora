@@ -1,9 +1,15 @@
 import { redirect } from "@sveltejs/kit";
 
+import { setClientIpHeaders } from "#lib/server/client-ip.ts";
+
 import { getApiURL } from "./api";
 import { logException } from "./logger";
 
-export async function handleInboundNexusAutoLogin(url: URL, token?: string) {
+export async function handleInboundNexusAutoLogin(
+  url: URL,
+  clientAddress: string,
+  token?: string
+) {
   const autoLoginJwt = url.searchParams.get("auto_login");
 
   if (!autoLoginJwt) {
@@ -14,17 +20,22 @@ export async function handleInboundNexusAutoLogin(url: URL, token?: string) {
 
   url.searchParams.delete("auto_login");
 
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    Accept: "application/json; version=1.0",
+    ...(token && { Authorization: `Token ${token}` }),
+  });
+  // Sans l'IP du visiteur, le back décompte l'appel sur le quota anonyme de
+  // l'adresse du front, commun à tous les visiteurs
+  setClientIpHeaders(headers, clientAddress);
+
   const response = await fetch(autoLoginUrl, {
     method: "POST",
     body: JSON.stringify({
       jwt: autoLoginJwt,
       next: url.toString(),
     }),
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json; version=1.0",
-      ...(token && { Authorization: `Token ${token}` }),
-    },
+    headers,
   });
 
   if (response.status === 204) {
@@ -49,18 +60,27 @@ export function generateOutboundNexusAutoLoginUrl(url: URL | string) {
 // Demande à Nexus un lien d'auto-connexion vers `nextUrl`. Renvoie `undefined`
 // si l'auto-connexion n'est pas possible (destination refusée, clé absente, API
 // injoignable…) : c'est à l'appelant de décider quoi faire sans elle.
-export async function fetchNexusAutoLoginUrl(nextUrl: string, token: string) {
+export async function fetchNexusAutoLoginUrl(
+  nextUrl: string,
+  clientAddress: string,
+  token: string
+) {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    Accept: "application/json; version=1.0",
+    Authorization: `Token ${token}`,
+  });
+  // Si le token n'est plus valide, le back décompte l'appel sur le quota
+  // anonyme : sans l'IP du visiteur, ce serait celui de l'adresse du front
+  setClientIpHeaders(headers, clientAddress);
+
   try {
     const response = await fetch(
       new URL("/nexus/auto-login-out/", getApiURL()),
       {
         method: "POST",
         body: JSON.stringify({ nextUrl }),
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json; version=1.0",
-          Authorization: `Token ${token}`,
-        },
+        headers,
       }
     );
 
