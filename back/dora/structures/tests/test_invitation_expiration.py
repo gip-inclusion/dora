@@ -3,7 +3,6 @@ from datetime import timedelta
 import pytest
 from django.core.management import call_command
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 from model_bakery import baker
 
 from dora.core.test_utils import make_structure, make_structure_member, make_user
@@ -130,23 +129,6 @@ def test_dry_run_deletes_nothing():
     call_command("delete_expired_invitations")
 
     assert StructurePutativeMember.objects.filter(pk=invitation.pk).exists()
-
-
-def test_invitation_list_exposes_creation_date(api_client):
-    admin = make_user()
-    structure = make_structure()
-    make_structure_member(user=admin, structure=structure, is_admin=True)
-    invitation = make_invitation(timedelta(days=10), structure=structure)
-    invitation.refresh_from_db()
-
-    api_client.force_authenticate(user=admin)
-    response = api_client.get(
-        f"/structure-putative-members/?structure={structure.slug}"
-    )
-
-    assert response.status_code == 200
-    [data] = response.data
-    assert parse_datetime(data["creation_date"]) == invitation.creation_date
 
 
 def test_resending_expired_invitation_renews_it(api_client, structure_with_admin):

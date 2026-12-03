@@ -546,7 +546,6 @@ class StructurePutativeMemberSerializer(serializers.ModelSerializer):
         model = StructurePutativeMember
         fields = [
             "id",
-            "creation_date",
             "invited_by_admin",
             "is_admin",
             "user",
