@@ -519,6 +519,17 @@ class ServiceSerializer(serializers.ModelSerializer):
         )
 
         if "structure" in data:
+            # Déplacer un service ferait suivre ses orientations reçues (et les données
+            # des bénéficiaires) vers la nouvelle structure : interdit après création.
+            if (
+                self.instance is not None
+                and data["structure"] != self.instance.structure
+            ):
+                raise serializers.ValidationError(
+                    {
+                        "structure": "La structure d’un service existant ne peut pas être modifiée."
+                    }
+                )
             if not data["structure"].can_edit_services(user):
                 raise exceptions.PermissionDenied()
 
