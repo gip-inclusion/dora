@@ -158,6 +158,8 @@ filter:
     - public.django_admin_log
     - public.django_session
     - public.authtoken_token
+    # django-otp : graines TOTP et codes de secours de l'admin.
+    - public.otp_*
 
     # Copies locales / tables temporaires.
     - public._*
