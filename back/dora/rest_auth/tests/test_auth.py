@@ -41,7 +41,7 @@ class AuthenticationTestCase(APITestCase):
         saved_search.location_kinds.set([baker.make("LocationKind")])
         saved_search.funding_labels.set([baker.make("FundingLabel")])
 
-        with self.assertNumQueries(14):
+        with self.assertNumQueries(13):
             response = self.client.get("/auth/user-info/")
 
         self.assertEqual(response.status_code, 200)
