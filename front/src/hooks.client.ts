@@ -1,6 +1,10 @@
 import * as Sentry from "@sentry/sveltekit";
 import { ENVIRONMENT, SENTRY_DSN } from "#lib/env.ts";
-import { SENTRY_DATA_COLLECTION } from "#lib/sentry.ts";
+import {
+  SENTRY_DATA_COLLECTION,
+  scrubLoginLinkFromBreadcrumb,
+  scrubLoginLinkFromEvent,
+} from "#lib/sentry.ts";
 import type { HandleClientError } from "@sveltejs/kit/hooks";
 
 import { setupFetchInterceptor } from "#lib/utils/fetch-interceptor.ts";
@@ -20,6 +24,8 @@ if (ENVIRONMENT !== "local") {
     tracePropagationTargets: [],
     ignoreErrors: STALE_CHUNK_ERROR_MESSAGES,
     dataCollection: SENTRY_DATA_COLLECTION,
+    beforeSend: scrubLoginLinkFromEvent,
+    beforeBreadcrumb: scrubLoginLinkFromBreadcrumb,
   });
 }
 

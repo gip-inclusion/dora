@@ -18,6 +18,8 @@
     >
       (function (containerUrl) {
         if (!containerUrl) return;
+        // Le fragment de cette page porte le sésame du lien de connexion
+        if (window.location.pathname === "/auth/lien") return;
         var _mtm = (window._mtm = window._mtm || []);
         _mtm.push(["HeatmapSessionRecording::disable"]);
         _mtm.push({

@@ -2,7 +2,6 @@ import logging
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from itoutils.django.nexus.token import decode_token, generate_auto_login_token
 from itoutils.urls import add_url_params
@@ -40,16 +39,12 @@ def auto_login_in(request):
     if email:
         params["login_hint"] = email
 
-    authorize_url = reverse("oidc_authentication_init")
-    if params:
-        authorize_url += "?" + urlencode(params)
-    absolute_authorize_url = request.build_absolute_uri(authorize_url)
+    # Passage par le front, qui lie la connexion au navigateur avant ProConnect
+    login_url = f"{settings.FRONTEND_URL}/auth/login?{urlencode(params)}"
 
     absolute_logout_url = f"{settings.FRONTEND_URL}/auth/pc-logout/"
 
-    redirect_url = (
-        absolute_logout_url if request.user.is_authenticated else absolute_authorize_url
-    )
+    redirect_url = absolute_logout_url if request.user.is_authenticated else login_url
 
     return Response({"redirect_url": redirect_url}, status=status.HTTP_200_OK)
 

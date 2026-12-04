@@ -1,3 +1,4 @@
+import pytest
 from django.conf import settings
 from django.core.cache import cache
 from model_bakery import baker
@@ -200,48 +201,73 @@ class AuthenticationTestCase(APITestCase):
         self.assertEqual(structure.moderation_status, ModerationStatus.VALIDATED)
 
 
-class TokenExchangeTestCase(APITestCase):
-    def test_token_exchange_returns_token(self):
-        user = baker.make("users.User", is_valid=True)
-        token, _ = Token.objects.get_or_create(user=user)
-        code = generate_auth_code(token.key)
+TOKEN_EXCHANGE_URL = "/auth/token-exchange/"
+LOGIN_STATE = "un-state"
 
-        response = self.client.post("/auth/token-exchange/", {"code": code})
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["token"], token.key)
-        self.assertEqual(response.data["expires_in"], settings.SESSION_COOKIE_AGE)
+@pytest.fixture
+def token():
+    user = baker.make("users.User", is_valid=True)
+    token, _ = Token.objects.get_or_create(user=user)
+    return token
 
-    def test_token_exchange_consumes_code(self):
-        """Le code ne peut être utilisé qu'une seule fois."""
-        user = baker.make("users.User", is_valid=True)
-        token, _ = Token.objects.get_or_create(user=user)
-        code = generate_auth_code(token.key)
 
-        self.client.post("/auth/token-exchange/", {"code": code})
-        response = self.client.post("/auth/token-exchange/", {"code": code})
+def test_token_exchange_returns_token(api_client, token):
+    code = generate_auth_code(token.key, LOGIN_STATE)
 
-        self.assertEqual(response.status_code, 404)
+    response = api_client.post(TOKEN_EXCHANGE_URL, {"code": code, "state": LOGIN_STATE})
 
-    def test_token_exchange_invalid_code(self):
-        response = self.client.post(
-            "/auth/token-exchange/", {"code": "code-inexistant"}
-        )
-        self.assertEqual(response.status_code, 404)
+    assert response.status_code == 200
+    assert response.data["token"] == token.key
+    assert response.data["expires_in"] == settings.SESSION_COOKIE_AGE
 
-    def test_token_exchange_missing_code(self):
-        response = self.client.post("/auth/token-exchange/", {})
-        self.assertEqual(response.status_code, 400)
 
-    def test_token_exchange_race_condition(self):
-        """Un second appel concurrent est rejeté grâce au verrou cache.add."""
-        user = baker.make("users.User", is_valid=True)
-        token, _ = Token.objects.get_or_create(user=user)
-        code = generate_auth_code(token.key)
+@pytest.mark.parametrize(
+    "data",
+    [{}, {"state": ""}, {"state": "un-autre-state"}, {"state": ["un-state"]}],
+)
+def test_token_exchange_rejects_missing_or_wrong_state(api_client, token, data):
+    code = generate_auth_code(token.key, LOGIN_STATE)
 
-        # Simuler une requête concurrente qui a déjà posé le verrou
-        cache.add(f"auth_code:{code}:claimed", "1", timeout=60)
+    response = api_client.post(
+        TOKEN_EXCHANGE_URL, {"code": code, **data}, format="json"
+    )
+    assert response.status_code == 404
 
-        response = self.client.post("/auth/token-exchange/", {"code": code})
+    # Le code est consommé même si le `state` ne correspond pas
+    response = api_client.post(TOKEN_EXCHANGE_URL, {"code": code, "state": LOGIN_STATE})
+    assert response.status_code == 404
 
-        self.assertEqual(response.status_code, 404)
+
+def test_token_exchange_consumes_code(api_client, token):
+    """Le code ne peut être utilisé qu'une seule fois."""
+    code = generate_auth_code(token.key, LOGIN_STATE)
+
+    api_client.post(TOKEN_EXCHANGE_URL, {"code": code, "state": LOGIN_STATE})
+    response = api_client.post(TOKEN_EXCHANGE_URL, {"code": code, "state": LOGIN_STATE})
+
+    assert response.status_code == 404
+
+
+def test_token_exchange_invalid_code(api_client):
+    response = api_client.post(
+        TOKEN_EXCHANGE_URL, {"code": "code-inexistant", "state": LOGIN_STATE}
+    )
+    assert response.status_code == 404
+
+
+def test_token_exchange_missing_code(api_client):
+    response = api_client.post(TOKEN_EXCHANGE_URL, {})
+    assert response.status_code == 400
+
+
+def test_token_exchange_race_condition(api_client, token):
+    """Un second appel concurrent est rejeté grâce au verrou cache.add."""
+    code = generate_auth_code(token.key, LOGIN_STATE)
+
+    # Simuler une requête concurrente qui a déjà posé le verrou
+    cache.add(f"auth_code:{code}:claimed", "1", timeout=60)
+
+    response = api_client.post(TOKEN_EXCHANGE_URL, {"code": code, "state": LOGIN_STATE})
+
+    assert response.status_code == 404

@@ -1,3 +1,5 @@
+import type { Breadcrumb, ErrorEvent } from "@sentry/sveltekit";
+
 // Depuis la v11 du SDK Sentry, `sendDefaultPii` est remplacé par `dataCollection`,
 // qui collecte tout par défaut (cookies, corps de requêtes, infos utilisateur…).
 // On fixe explicitement les valeurs par défaut de la v10 (`sendDefaultPii` absent)
@@ -18,3 +20,32 @@ export const SENTRY_DATA_COLLECTION = {
   databaseQueryData: false,
   graphQL: { document: false, variables: false },
 };
+
+// Le fragment de `/auth/lien` porte le sésame du lien de connexion envoyé par
+// e-mail : il ne doit pas partir dans les événements Sentry (URL de la page,
+// fil d’Ariane des navigations).
+const LOGIN_LINK_FRAGMENT = /(\/auth\/lien\/?)#\S*/g;
+
+function scrubLoginLink<T>(value: T): T {
+  return typeof value === "string"
+    ? (value.replace(LOGIN_LINK_FRAGMENT, "$1#[Filtered]") as T)
+    : value;
+}
+
+export function scrubLoginLinkFromEvent<T extends ErrorEvent>(event: T): T {
+  if (event.request?.url) {
+    event.request.url = scrubLoginLink(event.request.url);
+  }
+  return event;
+}
+
+export function scrubLoginLinkFromBreadcrumb(breadcrumb: Breadcrumb) {
+  if (breadcrumb.data) {
+    for (const key of ["from", "to", "url"]) {
+      if (key in breadcrumb.data) {
+        breadcrumb.data[key] = scrubLoginLink(breadcrumb.data[key]);
+      }
+    }
+  }
+  return breadcrumb;
+}
