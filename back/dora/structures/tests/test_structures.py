@@ -85,16 +85,6 @@ class StructureTestCase(APITestCase):
 
     # Modification
 
-    def test_can_reactivate_obsolete_struct(self):
-        obsolete_struct = make_structure(is_obsolete=True)
-        make_structure_member(user=self.me, structure=obsolete_struct, is_admin=True)
-        response = self.client.patch(
-            f"/structures/{obsolete_struct.slug}/", {"is_obsolete": False}
-        )
-        self.assertEqual(response.status_code, 200)
-        obsolete_struct.refresh_from_db()
-        self.assertFalse(obsolete_struct.is_obsolete)
-
     def test_cannot_reactivate_obsolete_struct_without_permission(self):
         obsolete_struct = make_structure(is_obsolete=True)
         response = self.client.patch(
@@ -1342,6 +1332,59 @@ def test_update_reseaux_porteurs(structure_admin_client, value, expected):
     assert response.data["reseaux_porteurs"] == (expected or [])
     structure.refresh_from_db()
     assert structure.reseaux_porteurs == expected
+
+
+@pytest.mark.parametrize("is_obsolete", [True, False])
+def test_structure_admin_cannot_change_is_obsolete(api_client, is_obsolete):
+    structure = make_structure(is_obsolete=not is_obsolete)
+    user = make_user()
+    make_structure_member(user=user, structure=structure, is_admin=True)
+    api_client.force_authenticate(user=user)
+
+    response = api_client.patch(
+        f"/structures/{structure.slug}/", {"is_obsolete": is_obsolete}, format="json"
+    )
+
+    assert response.status_code == 400
+    assert "is_obsolete" in response.data
+    structure.refresh_from_db()
+    assert structure.is_obsolete is not is_obsolete
+
+
+def test_structure_admin_can_send_unchanged_is_obsolete(structure_admin_client):
+    client, structure = structure_admin_client
+
+    response = client.patch(
+        f"/structures/{structure.slug}/",
+        {"is_obsolete": False, "name": "Nouveau nom"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    structure.refresh_from_db()
+    assert structure.name == "Nouveau nom"
+    assert not structure.is_obsolete
+
+
+@pytest.mark.parametrize(
+    "user_kwargs",
+    [
+        pytest.param({"is_staff": True}, id="staff"),
+        pytest.param({"is_manager": True, "departments": ["31"]}, id="manager"),
+    ],
+)
+@pytest.mark.parametrize("is_obsolete", [True, False])
+def test_moderator_can_change_is_obsolete(api_client, user_kwargs, is_obsolete):
+    structure = make_structure(department="31", is_obsolete=not is_obsolete)
+    api_client.force_authenticate(user=make_user(**user_kwargs))
+
+    response = api_client.patch(
+        f"/structures/{structure.slug}/", {"is_obsolete": is_obsolete}, format="json"
+    )
+
+    assert response.status_code == 200
+    structure.refresh_from_db()
+    assert structure.is_obsolete is is_obsolete
 
 
 def test_update_reseaux_porteurs_rejects_unknown_value(structure_admin_client):
