@@ -448,7 +448,8 @@ class StructureSerializer(serializers.ModelSerializer):
 
     def get_short_admin_names(self, obj):
         user = self.context.get("request").user
-        if user.is_authenticated:
+        # réservé aux personnes qui ont besoin de relancer ou de connaître les administrateurs
+        if obj.can_view_members(user) or obj.is_pending_member(user):
             admins = StructureMember.objects.filter(
                 structure=obj, is_admin=True, user__is_valid=True, user__is_active=True
             )
