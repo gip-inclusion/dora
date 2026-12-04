@@ -4,7 +4,6 @@ from django.conf import settings
 from django.http.response import HttpResponseRedirect
 from django.urls import reverse
 from itoutils.urls import add_url_params
-from rest_framework.authtoken.models import Token
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -21,6 +20,7 @@ from dora.auth_links.enums import AuthLinkAction
 from dora.auth_links.utils import generate_auth_code
 from dora.core.constants import FRONTEND_CALLBACK_URL
 from dora.core.throttling import AuthLinkEmailThrottle, AuthLinkIpThrottle
+from dora.rest_auth.tokens import rotate_token
 from dora.users.models import User
 
 logger = logging.getLogger("dora.logs.core")
@@ -80,7 +80,7 @@ def authenticate_with_link(request, sesame):
                     "userEmail": user.email,
                 },
             )
-            token, _ = Token.objects.get_or_create(user=user)
+            token = rotate_token(user)
 
             # on garde une trace de la connexion par lien magique
             # pour ne pas effectuer le flow de déconnexion OIDC en entier

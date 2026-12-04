@@ -111,7 +111,6 @@ def test_authenticate_with_link(client):
 def test_authenticate_with_link_exchanges_code_for_token(client):
     """authenticate_with_link génère un code d'échange pointant vers le bon token."""
     user = make_user(is_active=True)
-    token, _ = Token.objects.get_or_create(user=user)
 
     response = client.get(
         reverse(
@@ -123,7 +122,7 @@ def test_authenticate_with_link_exchanges_code_for_token(client):
     assert "auth/callback" in response.url
 
     code = parse_qs(urlparse(response.url).query)["code"][0]
-    assert cache.get(f"auth_code:{code}") == token.key
+    assert cache.get(f"auth_code:{code}") == Token.objects.get(user=user).key
 
 
 def test_authenticate_with_link_creates_token_if_not_exists(client):
