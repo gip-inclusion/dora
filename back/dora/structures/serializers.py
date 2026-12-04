@@ -135,6 +135,17 @@ class StructureSerializer(serializers.ModelSerializer):
     def validate_reseaux_porteurs(self, value):
         return sorted(set(value or [])) or None
 
+    def validate_is_obsolete(self, value):
+        # La (dés)activation d'une structure relève de la modération ; une valeur
+        # inchangée reste acceptée, le formulaire d'édition renvoyant le champ.
+        user = self.context["request"].user
+        if self.instance is not None and value != self.instance.is_obsolete:
+            if not (user.is_staff or self.instance.is_manager(user)):
+                raise serializers.ValidationError(
+                    "La désactivation et la réactivation d’une structure sont réservées à la modération."
+                )
+        return value
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if "reseaux_porteurs" in data:
