@@ -1668,3 +1668,25 @@ def test_admin_cannot_move_membership_to_another_structure(api_client):
     membership.refresh_from_db()
     assert membership.structure == structure
     assert not other_structure.is_member(structure_admin)
+
+
+def test_admin_demotion_locks_structure(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    make_user(structure=structure, is_admin=True)
+    membership = admin.membership.get(structure=structure)
+    api_client.force_authenticate(user=admin)
+
+    with patch.object(
+        Structure.objects,
+        "select_for_update",
+        wraps=Structure.objects.select_for_update,
+    ) as select_for_update:
+        response = api_client.patch(
+            f"/structure-members/{membership.id}/", {"is_admin": False}
+        )
+
+    assert response.status_code == 200
+    select_for_update.assert_called_once()
+    membership.refresh_from_db()
+    assert not membership.is_admin
