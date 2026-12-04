@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import pytest
 from django.conf import settings
 from django.core.cache import cache
@@ -273,3 +275,44 @@ def test_join_france_travail_branch_without_siret(api_client, email, expected_st
     assert StructureMember.objects.filter(user=user, structure=branch).exists() == (
         expected_status == 200
     )
+
+
+def test_join_structure_locks_existing_structure(api_client):
+    baker.make("Establishment", siret=DUMMY_SIRET)
+    structure = make_structure(siret=DUMMY_SIRET)
+    user = make_user()
+    api_client.force_authenticate(user=user)
+
+    with patch.object(
+        Structure.objects,
+        "select_for_update",
+        wraps=Structure.objects.select_for_update,
+    ) as select_for_update:
+        response = api_client.post(
+            "/auth/join-structure/",
+            {"siret": DUMMY_SIRET, "cguVersion": "20230805"},
+        )
+
+    assert response.status_code == 200
+    select_for_update.assert_called_once()
+    assert StructureMember.objects.get(structure=structure, user=user).is_admin
+
+
+def test_join_structure_locks_newly_created_structure(api_client):
+    baker.make("Establishment", siret=DUMMY_SIRET)
+    user = make_user()
+    api_client.force_authenticate(user=user)
+
+    with patch.object(
+        Structure.objects,
+        "select_for_update",
+        wraps=Structure.objects.select_for_update,
+    ) as select_for_update:
+        response = api_client.post(
+            "/auth/join-structure/",
+            {"siret": DUMMY_SIRET, "cguVersion": "20230805"},
+        )
+
+    assert response.status_code == 200
+    select_for_update.assert_called_once()
+    assert StructureMember.objects.get(structure__siret=DUMMY_SIRET, user=user).is_admin

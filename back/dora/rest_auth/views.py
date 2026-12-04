@@ -195,6 +195,9 @@ def join_structure(request):
             establishment, user, "Structure créée lors d'une inscription"
         )
 
+    # verrou sur la structure : évite que deux rattachements simultanés
+    # désignent chacun un premier administrateur
+    structure = Structure.objects.select_for_update().get(pk=structure.pk)
     structure_has_admin = structure.has_admin()
 
     if data.get("cgu_version"):
@@ -263,6 +266,10 @@ def invite_first_admin(request):
         establishment, inviter, "Structure créée lors d'une invitation"
     )
 
+    # verrou sur la structure : évite qu'un rattachement simultané désigne
+    # un premier administrateur pendant la promotion d'un membre existant
+    # (une invitation en attente ne compte pas comme administrateur)
+    structure = Structure.objects.select_for_update().get(pk=structure.pk)
     if structure.has_admin():
         raise ValidationError("Cette structure a déjà un administrateur")
     else:
