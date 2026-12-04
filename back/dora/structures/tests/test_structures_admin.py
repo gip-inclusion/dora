@@ -346,6 +346,31 @@ def test_moderation_reject(mock_delete, mock_exists, admin_client):
     assert response.redirect_chain[-1][0] == pending_moderation_structure_list_url
 
 
+@pytest.mark.parametrize("url_name", ["moderation_approve", "moderation_reject"])
+def test_moderation_actions_reject_get(admin_client, url_name):
+    structure = make_structure(
+        moderation_status=ModerationStatus.NEED_INITIAL_MODERATION
+    )
+    member = make_user(structure=structure, is_admin=True)
+    orientation = make_orientation(
+        prescriber_structure=structure,
+        prescriber=member,
+        status=OrientationStatus.MODERATION_PENDING,
+    )
+
+    response = admin_client.get(reverse(f"admin:{url_name}", args=[structure.pk]))
+
+    assert response.status_code == 405
+    structure.refresh_from_db()
+    member.refresh_from_db()
+    orientation.refresh_from_db()
+    assert structure.moderation_status == ModerationStatus.NEED_INITIAL_MODERATION
+    assert list(structure.members.all()) == [member]
+    assert member.is_active
+    assert orientation.status == OrientationStatus.MODERATION_PENDING
+    assert len(mail.outbox) == 0
+
+
 def test_admin_filter_by_reseau_porteur(admin_client):
     in_reseau = make_structure(reseaux_porteurs=["mission-locale", "mobin"])
     other = make_structure(reseaux_porteurs=["france-travail"])
