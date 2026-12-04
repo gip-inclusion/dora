@@ -1,4 +1,5 @@
 from data_inclusion.schema.v1 import ReseauPorteur
+from django.db import transaction
 from django.db.models import BooleanField, Case, Count, Q, Value, When
 from rest_framework import exceptions, serializers
 
@@ -521,21 +522,25 @@ class StructureMemberSerializer(serializers.ModelSerializer):
 
         if "user" in validated_data:
             validated_data.pop("user")
-        if instance.is_admin and validated_data.get("is_admin") is False:
-            request_user = self.context["request"].user
-            if not request_user.is_staff:
-                # Only remove admin status if there's at least another one
-                num_admins = StructureMember.objects.filter(
-                    structure=instance.structure, is_admin=True
-                ).count()
-                if num_admins == 1:
-                    raise exceptions.PermissionDenied
-        for attr, value in validated_data.items():
-            if attr == "is_admin" and value is True:
-                instance.structure.admin_already_invited = True
-                instance.structure.save(update_fields=["admin_already_invited"])
-            setattr(instance, attr, value)
-        instance.save()
+        with transaction.atomic():
+            if instance.is_admin and validated_data.get("is_admin") is False:
+                request_user = self.context["request"].user
+                if not request_user.is_staff:
+                    # verrou sur la structure : évite que deux rétrogradations
+                    # simultanées comptent chacune l'autre administrateur
+                    Structure.objects.select_for_update().get(pk=instance.structure_id)
+                    # Only remove admin status if there's at least another one
+                    num_admins = StructureMember.objects.filter(
+                        structure=instance.structure, is_admin=True
+                    ).count()
+                    if num_admins == 1:
+                        raise exceptions.PermissionDenied
+            for attr, value in validated_data.items():
+                if attr == "is_admin" and value is True:
+                    instance.structure.admin_already_invited = True
+                    instance.structure.save(update_fields=["admin_already_invited"])
+                setattr(instance, attr, value)
+            instance.save()
         return instance
 
 

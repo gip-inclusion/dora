@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.conf import settings
 from django.core.cache import cache
 from model_bakery import baker
@@ -6,7 +8,7 @@ from rest_framework.test import APITestCase
 
 from dora.auth_links.utils import generate_auth_code
 from dora.core.models import ModerationStatus
-from dora.core.test_utils import make_structure, make_structure_member
+from dora.core.test_utils import make_structure, make_structure_member, make_user
 from dora.structures.models import Structure, StructureMember, StructurePutativeMember
 
 DUMMY_SIRET = "12345678901234"
@@ -245,3 +247,44 @@ class TokenExchangeTestCase(APITestCase):
         response = self.client.post("/auth/token-exchange/", {"code": code})
 
         self.assertEqual(response.status_code, 404)
+
+
+def test_join_structure_locks_existing_structure(api_client):
+    baker.make("Establishment", siret=DUMMY_SIRET)
+    structure = make_structure(siret=DUMMY_SIRET)
+    user = make_user()
+    api_client.force_authenticate(user=user)
+
+    with patch.object(
+        Structure.objects,
+        "select_for_update",
+        wraps=Structure.objects.select_for_update,
+    ) as select_for_update:
+        response = api_client.post(
+            "/auth/join-structure/",
+            {"siret": DUMMY_SIRET, "cguVersion": "20230805"},
+        )
+
+    assert response.status_code == 200
+    select_for_update.assert_called_once()
+    assert StructureMember.objects.get(structure=structure, user=user).is_admin
+
+
+def test_join_structure_locks_newly_created_structure(api_client):
+    baker.make("Establishment", siret=DUMMY_SIRET)
+    user = make_user()
+    api_client.force_authenticate(user=user)
+
+    with patch.object(
+        Structure.objects,
+        "select_for_update",
+        wraps=Structure.objects.select_for_update,
+    ) as select_for_update:
+        response = api_client.post(
+            "/auth/join-structure/",
+            {"siret": DUMMY_SIRET, "cguVersion": "20230805"},
+        )
+
+    assert response.status_code == 200
+    select_for_update.assert_called_once()
+    assert StructureMember.objects.get(structure__siret=DUMMY_SIRET, user=user).is_admin
