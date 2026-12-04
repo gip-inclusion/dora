@@ -12,6 +12,8 @@ export const prerender = false;
 const SAFE_URLS = [
   "/auth/rattachement",
   "/auth/invitation",
+  // Le fragment de l’URL porte le sésame du lien de connexion
+  "/auth/lien",
   "/auth/deconnexion",
   "/accessibilite",
   "/cgu",

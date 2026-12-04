@@ -61,9 +61,7 @@ class TestAutoLoginIn:
         assert response.status_code == status.HTTP_200_OK
 
         params = {"login_hint": user.email}
-        authorize_url = reverse("oidc_authentication_init")
-        authorize_url += "?" + urlencode(params)
-        expected_url = response.wsgi_request.build_absolute_uri(authorize_url)
+        expected_url = f"{settings.FRONTEND_URL}/auth/login?{urlencode(params)}"
 
         assert response.data["redirect_url"] == expected_url
 
@@ -79,9 +77,7 @@ class TestAutoLoginIn:
         assert response.status_code == status.HTTP_200_OK
 
         params = {"next": next_url, "login_hint": user.email}
-        authorize_url = reverse("oidc_authentication_init")
-        authorize_url += "?" + urlencode(params)
-        expected_url = response.wsgi_request.build_absolute_uri(authorize_url)
+        expected_url = f"{settings.FRONTEND_URL}/auth/login?{urlencode(params)}"
 
         assert response.data["redirect_url"] == expected_url
 

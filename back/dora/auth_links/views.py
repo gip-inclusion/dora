@@ -2,7 +2,6 @@ import logging
 
 from django.conf import settings
 from django.http.response import HttpResponseRedirect
-from django.urls import reverse
 from itoutils.urls import add_url_params
 from rest_framework.decorators import (
     api_view,
@@ -47,10 +46,10 @@ def send_link(request: Request) -> Response:
     if user is None:
         return Response(status=204)
 
-    magic_link = get_token(user)
-    url = request.build_absolute_uri(
-        reverse("authenticate_with_link", kwargs={"sesame": magic_link})
-    )
+    # Lien vers une page du front, qui fait confirmer la connexion avant de la
+    # lancer avec un `state` lié au navigateur. Le sésame est dans le fragment,
+    # que le navigateur n'envoie à aucun serveur.
+    url = f"{settings.FRONTEND_URL}/auth/lien#{get_token(user)}"
 
     send_authentication_link(user.email, url)
 
@@ -68,7 +67,10 @@ def send_link(request: Request) -> Response:
 
 
 def authenticate_with_link(request, sesame):
-    if sesame:
+    # Sans `state`, le lien n'a pas été ouvert depuis la page de confirmation
+    # du front (lien envoyé avant son introduction) : refusé comme un lien expiré
+    state = request.GET.get("state")
+    if sesame and state:
         if user := get_user(sesame):
             # un élément du script sync-analytics.sh dépend de ce log, notamment du message et de la clé userId du payload.
             logger.info(
@@ -87,7 +89,7 @@ def authenticate_with_link(request, sesame):
             request.session[settings.SESAME_SESSION_NAME] = True
 
             # Échange sécurisé via un code à usage unique
-            code = generate_auth_code(token.key)
+            code = generate_auth_code(token.key, state)
 
             return HttpResponseRedirect(
                 add_url_params(FRONTEND_CALLBACK_URL, {"code": code})
@@ -97,7 +99,7 @@ def authenticate_with_link(request, sesame):
         "Lien direct invalide ou expiré",
         {
             "action": AuthLinkAction.USED_EXPIRED_AUTH_LINK,
-            "sesameLink": f"...{sesame[:-5]}",
+            "sesameLink": f"...{sesame[-5:]}",
         },
     )
 

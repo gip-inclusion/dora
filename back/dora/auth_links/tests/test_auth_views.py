@@ -8,6 +8,7 @@ from django.core.cache.backends.locmem import LocMemCache
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
 
+from dora.core.constants import FRONTEND_CALLBACK_URL
 from dora.core.test_utils import make_user
 from dora.core.throttling import AuthLinkEmailThrottle, AuthLinkIpThrottle
 
@@ -39,6 +40,12 @@ def test_send_link(client, mailoutbox):
     )
     assert len(mailoutbox) == 1
     assert mailoutbox[0].to == [user_ic.email]
+
+    # Le lien mène à la page de confirmation du front, sésame dans le fragment
+    link_prefix = f'href="{settings.FRONTEND_URL}/auth/lien#'
+    assert link_prefix in mailoutbox[0].body
+    sesame_token = mailoutbox[0].body.split(link_prefix)[1].split('"')[0]
+    assert sesame.utils.get_user(sesame_token) == user_ic
 
 
 def test_send_link_unknown_email(client, mailoutbox):
@@ -83,11 +90,19 @@ def test_send_link_is_throttled_per_email(client, monkeypatch):
     assert response.status_code == 429
 
 
+LOGIN_STATE = "un-state"
+
+
+def authenticate_with_link(client, sesame_token, state=LOGIN_STATE):
+    params = {"state": state} if state else {}
+    return client.get(
+        reverse("authenticate_with_link", kwargs={"sesame": sesame_token}), params
+    )
+
+
 def test_authenticate_with_link(client):
     # Redirection vers l'accueil si le code fourni est invalide
-    response = client.get(
-        reverse("authenticate_with_link", kwargs={"sesame": "foo"}),
-    )
+    response = authenticate_with_link(client, "foo")
     assert response.status_code == 302, "Une redirection est attendue"
     assert response.url == settings.FRONTEND_URL, (
         "En cas d'échec, on doit rediriger vers l'accueil"
@@ -96,11 +111,7 @@ def test_authenticate_with_link(client):
     # Redirection vers l'identification du frontend si le code fourni est valide
     user = make_user(is_active=True)
 
-    response = client.get(
-        reverse(
-            "authenticate_with_link", kwargs={"sesame": sesame.utils.get_token(user)}
-        ),
-    )
+    response = authenticate_with_link(client, sesame.utils.get_token(user))
     assert response.status_code == 302, "Une redirection est attendue"
     assert "auth/callback" in response.url, (
         "On doit rediriger vers l'idetification du frontend"
@@ -108,21 +119,40 @@ def test_authenticate_with_link(client):
     assert "code=" in response.url, "L'URL doit contenir un code d'échange"
 
 
-def test_authenticate_with_link_exchanges_code_for_token(client):
-    """authenticate_with_link génère un code d'échange pointant vers le bon token."""
+def test_authenticate_with_link_without_state(client):
+    user = make_user(is_active=True)
+    sesame_token = sesame.utils.get_token(user)
+
+    response = authenticate_with_link(client, sesame_token, state=None)
+
+    # Refusé comme un lien expiré, sans consommer le sésame
+    assert response.status_code == 302
+    assert response.url == settings.FRONTEND_URL
+    assert sesame.utils.get_user(sesame_token) == user
+
+
+def test_authenticate_with_link_is_not_hijacked_by_session_refresh(client):
+    # Session API ouverte par ProConnect, jeton d'identité à rafraîchir
+    client.force_login(make_user(), backend="dora.oidc.OIDCAuthenticationBackend")
     user = make_user(is_active=True)
 
-    response = client.get(
-        reverse(
-            "authenticate_with_link", kwargs={"sesame": sesame.utils.get_token(user)}
-        ),
-    )
+    response = authenticate_with_link(client, sesame.utils.get_token(user))
+
+    assert response.url.startswith(FRONTEND_CALLBACK_URL)
+
+
+def test_authenticate_with_link_exchanges_code_for_token(client):
+    """authenticate_with_link génère un code d'échange lié au token et au state."""
+    user = make_user(is_active=True)
+
+    response = authenticate_with_link(client, sesame.utils.get_token(user))
 
     assert response.status_code == 302
     assert "auth/callback" in response.url
 
     code = parse_qs(urlparse(response.url).query)["code"][0]
-    assert cache.get(f"auth_code:{code}") == Token.objects.get(user=user).key
+    token = Token.objects.get(user=user)
+    assert cache.get(f"auth_code:{code}") == {"token": token.key, "state": LOGIN_STATE}
 
 
 def test_authenticate_with_link_creates_token_if_not_exists(client):
@@ -131,11 +161,7 @@ def test_authenticate_with_link_creates_token_if_not_exists(client):
 
     assert not Token.objects.filter(user=user).exists()
 
-    response = client.get(
-        reverse(
-            "authenticate_with_link", kwargs={"sesame": sesame.utils.get_token(user)}
-        ),
-    )
+    response = authenticate_with_link(client, sesame.utils.get_token(user))
 
     assert response.status_code == 302
     assert Token.objects.filter(user=user).exists()
@@ -143,4 +169,4 @@ def test_authenticate_with_link_creates_token_if_not_exists(client):
     token = Token.objects.get(user=user)
 
     code = parse_qs(urlparse(response.url).query)["code"][0]
-    assert cache.get(f"auth_code:{code}") == token.key
+    assert cache.get(f"auth_code:{code}") == {"token": token.key, "state": LOGIN_STATE}

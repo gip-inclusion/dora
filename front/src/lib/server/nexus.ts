@@ -40,8 +40,8 @@ export async function handleInboundNexusAutoLogin(
   if (response.ok && response.status !== 204) {
     const data = await response.json();
     if (data.redirectUrl) {
-      // URL construite par l'API : son endpoint OIDC si l'utilisateur n'est pas
-      // connecté côté Dora, `FRONTEND_URL/auth/pc-logout/` sinon
+      // URL construite par l'API : `FRONTEND_URL/auth/login` si l'utilisateur
+      // n'est pas connecté côté Dora, `FRONTEND_URL/auth/pc-logout/` sinon
       // (cf. `nexus/views.py::auto_login_in`)
       redirect(302, data.redirectUrl, { external: true });
     }
