@@ -236,10 +236,15 @@ class ServiceViewSet(
         d = serializer.validated_data
 
         service = self.get_object()
-        recipients = set()
-        if service.last_editor:
-            recipients.add(service.last_editor.email)
-        recipients.update(admin.email for admin in service.structure.admins)
+        recipients = {admin.email for admin in service.structure.admins}
+        last_editor = service.last_editor
+        # L'éditeur a pu être retiré de la structure depuis sa dernière modification
+        if (
+            last_editor
+            and last_editor.is_active
+            and service.structure.is_member(last_editor)
+        ):
+            recipients.add(last_editor.email)
 
         send_service_feedback_email(
             service.name,
