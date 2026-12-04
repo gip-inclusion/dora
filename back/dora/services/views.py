@@ -693,18 +693,16 @@ def options(request):
 
         return choices.filter(filters)
 
-    user = request.user
-    cache_key = "options:anon"
-
-    # If options depend on user permissions, include user ID
-    if user.is_authenticated:
-        cache_key = f"options:user:{user.pk}"
+    # Seule la réponse anonyme est mise en cache : pour un utilisateur connecté, les choix
+    # personnalisés dépendent de ses droits, qui peuvent changer à tout moment.
+    use_cache = not request.user.is_authenticated
 
     # Si les options sont modifiées, il faut incrémenter OPTIONS_CACHE_VERSION pour que les changements
     # soient pris en compte immédiatement
-    cached_data = cache.get(cache_key, version=OPTIONS_CACHE_VERSION)
-    if cached_data is not None:
-        return Response(cached_data)
+    if use_cache:
+        cached_data = cache.get("options:anon", version=OPTIONS_CACHE_VERSION)
+        if cached_data is not None:
+            return Response(cached_data)
 
     result = {
         "categories": ServiceCategorySerializer(
@@ -780,7 +778,8 @@ def options(request):
         ],
     }
 
-    cache.set(cache_key, result, timeout=3600, version=OPTIONS_CACHE_VERSION)
+    if use_cache:
+        cache.set("options:anon", result, timeout=3600, version=OPTIONS_CACHE_VERSION)
     return Response(result)
 
 

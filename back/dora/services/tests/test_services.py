@@ -129,9 +129,6 @@ class ServiceTestCase(APITestCase):
         )
 
         cache.delete("options:anon", version=OPTIONS_CACHE_VERSION)
-        cache.delete(f"options:user:{self.me.pk}", version=OPTIONS_CACHE_VERSION)
-        cache.delete(f"options:user:{self.superuser.pk}", version=OPTIONS_CACHE_VERSION)
-        cache.delete(f"options:user:{self.manager.pk}", version=OPTIONS_CACHE_VERSION)
 
         self.struct_44 = make_structure(user=make_user(), department="44")
         self.service_44 = make_service(
