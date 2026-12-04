@@ -27,13 +27,13 @@ export async function getManagedStructures(
   const searchParam = searchText ? `&search=${searchText}` : "";
   const url = `${getApiURL()}/structures/?managed=1${searchParam}`;
   try {
-    const result = await fetchData<ShortStructure[]>(url);
+    const result = await fetchData<{ results: ShortStructure[] }>(url);
     if (!result.ok) {
       logException(
         new Error(`getManagedStructures: ${result.status} ${result.error}`)
       );
     }
-    return result.data ?? [];
+    return result.data?.results ?? [];
   } catch (err) {
     logException(err);
     return [];

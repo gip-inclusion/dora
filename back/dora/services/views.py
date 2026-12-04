@@ -33,7 +33,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 import dora.data_inclusion as data_inclusion
-from dora.core.pagination import OptionalPageNumberPagination
+from dora.core.pagination import DefaultPageNumberPagination
 from dora.core.utils import TRUTHY_VALUES
 from dora.data_inclusion.mappings import map_service
 from dora.decoupage_administratif.models import EPCI, AdminDivisionType, City
@@ -179,7 +179,7 @@ class ServiceViewSet(
     viewsets.GenericViewSet,
 ):
     permission_classes = [ServicePermission]
-    pagination_class = OptionalPageNumberPagination
+    pagination_class = DefaultPageNumberPagination
 
     lookup_field = "slug"
 
@@ -201,14 +201,9 @@ class ServiceViewSet(
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
-        if page is not None:
-            warm_diffusion_zone_caches(page)
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-        services = list(queryset)
-        warm_diffusion_zone_caches(services)
-        serializer = self.get_serializer(services, many=True)
-        return Response(serializer.data)
+        warm_diffusion_zone_caches(page)
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
 
     def get_serializer_class(self):
         if self.action == "list":

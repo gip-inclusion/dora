@@ -79,7 +79,7 @@ def test_published_list_excludes_non_exposed_services(
 ):
     exposed_service = make_published_service()
     response = api_client.get("/services/", {"published": "1"})
-    slugs = {s["slug"] for s in response.data}
+    slugs = {s["slug"] for s in response.data["results"]}
     assert slugs == {exposed_service.slug}
 
 
@@ -142,5 +142,5 @@ def test_active_structures_have_an_exposed_service(api_client):
     make_published_service(structure=make_structure())
 
     response = api_client.get("/structures/", {"active": "1"})
-    slugs = {s["slug"] for s in response.data}
+    slugs = {s["slug"] for s in response.data["results"]}
     assert slugs == {exposed_service.structure.slug}
