@@ -12,6 +12,7 @@ from data_inclusion.schema.v1 import (
 from data_inclusion.schema.v1.publics import Public as DiPublic
 from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Q
 from django.http.response import Http404
 from django.shortcuts import get_object_or_404
@@ -254,6 +255,17 @@ class ServiceViewSet(
         )
 
         return Response(status=201)
+
+    # La désérialisation crée en base les choix personnalisés saisis en texte libre
+    # (`CreatablePrimaryKeyRelatedField`) avant le contrôle des droits sur la
+    # structure : une écriture refusée doit les annuler.
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         pub_date = None
