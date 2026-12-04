@@ -20,8 +20,10 @@ from django.utils.timezone import now
 from rest_framework import exceptions, serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.relations import PrimaryKeyRelatedField
+from storages.utils import clean_name
 
 import dora.data_inclusion.client
+from dora.core.uploads import structure_document_prefix
 from dora.core.utils import code_insee_to_code_dept
 from dora.decoupage_administratif.models import AdminDivisionType
 from dora.decoupage_administratif.utils import get_zone_eligibilite_choices
@@ -533,6 +535,9 @@ class ServiceSerializer(serializers.ModelSerializer):
             if not data["structure"].can_edit_services(user):
                 raise exceptions.PermissionDenied()
 
+        if "forms" in data:
+            self._validate_forms(data, structure)
+
         if "access_conditions" in data:
             self._validate_custom_choice(
                 "access_conditions", data, user, user_structures, structure
@@ -556,6 +561,34 @@ class ServiceSerializer(serializers.ModelSerializer):
             data["publics"] = normalize_publics(data["publics"])
 
         return data
+
+    def _validate_forms(self, data, structure):
+        # Chaque clé de `forms` est signée à la lecture (cf. `get_forms_info`) : on
+        # n'accepte que les documents déposés par la structure, ceux déjà présents
+        # (données historiques comprises) et ceux du modèle d'origine.
+        # Le stockage normalise la clé avant de la signer (`clean_name` : `..`, `\`…) :
+        # `{prefix}../{autre}/…` passerait le test de préfixe mais désignerait le
+        # document d'une autre structure.
+        prefix = structure_document_prefix(structure.pk)
+        allowed = self._allowed_forms(data)
+        if any(
+            key not in allowed
+            and (clean_name(key) != key or not key.startswith(prefix))
+            for key in data["forms"]
+        ):
+            raise serializers.ValidationError(
+                {"forms": "Chaque document doit avoir été déposé par la structure."}
+            )
+
+    def _allowed_forms(self, data):
+        """Clés admises bien que déposées hors de la structure."""
+        allowed = set(self.instance.forms) if self.instance else set()
+        # Le modèle suivi jusqu'ici, même si la requête désynchronise le service
+        if self.instance and self.instance.model:
+            allowed |= set(self.instance.model.forms)
+        if model := data.get("model"):
+            allowed |= set(model.forms)
+        return allowed
 
     # Le formulaire Dora n'a pas d'équivalent en v2 : `utiliser-lien-mobilisation`
     # suppose un lien publiable, et data·inclusion rejette ce mode sans
@@ -764,6 +797,19 @@ class ServiceModelSerializer(ServiceSerializer):
 
     def get_num_services(self, obj):
         return obj.copies.exclude(status=ServiceStatus.ARCHIVED).count()
+
+    def _allowed_forms(self, data):
+        allowed = super()._allowed_forms(data)
+        # Création d'un modèle à partir d'un service, éventuellement dans une autre
+        # structure : il reprend les documents du service source (cf.
+        # `ModelViewSet.perform_create`).
+        service_slug = self.initial_data.get("service")
+        if self.instance is None and service_slug:
+            service = Service.objects.filter(slug=service_slug).first()
+            user = self.context["request"].user
+            if service and service.structure.can_edit_services(user):
+                allowed |= set(service.forms)
+        return allowed
 
 
 class AnonymousServiceSerializer(ServiceSerializer):

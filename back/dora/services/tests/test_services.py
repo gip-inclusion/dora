@@ -26,6 +26,7 @@ from rest_framework.test import APIRequestFactory, APITestCase
 from dora.core.constants import WGS84
 from dora.core.models import LogItem
 from dora.core.test_utils import make_model, make_service, make_structure, make_user
+from dora.core.uploads import structure_document_prefix
 from dora.data_inclusion.test_utils import FakeDataInclusionClient, make_di_service_data
 from dora.decoupage_administratif.models import EPCI, AdminDivisionType, City
 from dora.services.enums import ServiceStatus
@@ -2111,7 +2112,7 @@ class ServiceSyncTestCase(APITestCase):
             elif field in ("duration_weekly_hours", "duration_weeks"):
                 new_val = 4
             elif field == "forms":
-                new_val = ["https://example.com"]
+                new_val = [f"{structure_document_prefix(struct.pk)}abcd/dossier.pdf"]
             elif field == "contact_email":
                 new_val = "test@example.com"
             elif field == "suspension_date":
