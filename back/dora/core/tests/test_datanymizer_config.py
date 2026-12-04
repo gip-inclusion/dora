@@ -40,6 +40,14 @@ PII_FIELD_FALSE_POSITIVES: set[str] = {
     "sirene_establishment.address2",
 }
 
+# Tables django-otp (graines TOTP, codes de secours). Listées en dur : les
+# modèles ne sont chargés que si `DJANGO_ADMIN_2FA_ENABLED` est actif.
+OTP_TABLES = (
+    "otp_totp_totpdevice",
+    "otp_static_staticdevice",
+    "otp_static_statictoken",
+)
+
 # Tables techniques autorisées dans `filter.except` même si absentes de
 # `connection.introspection.django_table_names()`.
 ALLOWED_EXTRA_EXCLUDED_TABLES = {"spatial_ref_sys"}
@@ -119,3 +127,9 @@ def test_datanymizer_referenced_tables_exist(datanymizer_config):
         "Entrées qui ne correspondent à aucune table connue (typo ?) :\n"
         + "\n".join(f"  - {entry}" for entry in bad)
     )
+
+
+@pytest.mark.parametrize("table", OTP_TABLES)
+def test_datanymizer_skips_otp_tables(datanymizer_config, table):
+    assert _is_excluded(table, _except_patterns(datanymizer_config))
+    assert _is_excluded(table, datanymizer_config["filter"]["schema"]["except"])
