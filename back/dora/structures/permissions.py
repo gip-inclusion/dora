@@ -15,9 +15,10 @@ class StructurePermission(permissions.BasePermission):
         elif request.method in permissions.SAFE_METHODS:
             return True
 
-        # Les utilisateurs connectés peuvent potentiellement
-        # créer ou modifier des structures
-        # (`has_object_permission` déterminera par la suite lesquelles)
+        # Les utilisateurs connectés peuvent potentiellement modifier des structures
+        # (`has_object_permission` déterminera par la suite lesquelles).
+        # L’API ne permet pas d’en créer : la création passe par le rattachement
+        # (`join_structure`), fondé sur SIRENE
         else:
             return user and user.is_authenticated
 

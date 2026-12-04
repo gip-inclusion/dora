@@ -25,7 +25,6 @@
   <StructureEditionForm
     structure={$structure}
     structuresOptions={data.structuresOptions}
-    modify
     onRefresh={handleRefresh}
   />
 </EnsureLoggedIn>

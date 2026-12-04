@@ -9,8 +9,6 @@ from rest_framework.response import Response
 from unidecode import unidecode
 
 from dora import onboarding
-from dora.core.models import ModerationStatus
-from dora.core.notify import send_moderation_notification
 from dora.core.pagination import OptionalPageNumberPagination
 from dora.services.models import Service
 from dora.structures.emails import send_invitation_email
@@ -35,7 +33,6 @@ from .serializers import (
 
 
 class StructureViewSet(
-    mixins.CreateModelMixin,
     mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
     mixins.ListModelMixin,
@@ -103,33 +100,6 @@ class StructureViewSet(
         if self.action == "list":
             return StructureListSerializer
         return super().get_serializer_class()
-
-    def perform_create(self, serializer):
-        user = self.request.user
-        source = (
-            StructureSource.objects.get(value="equipe-dora")
-            if user.is_staff
-            else StructureSource.objects.get(value="porteur")
-        )
-        structure = serializer.save(
-            creator=user,
-            last_editor=user,
-            source=source,
-            modification_date=timezone.now(),
-        )
-        # When creating a structure, the creator becomes member and administrator of this structure
-        StructureMember.objects.create(
-            user=user,
-            structure=structure,
-            is_admin=True,
-        )
-
-        send_moderation_notification(
-            structure,
-            self.request.user,
-            "Création",
-            ModerationStatus.NEED_INITIAL_MODERATION,
-        )
 
     def perform_update(self, serializer):
         structure = serializer.save(

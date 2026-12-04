@@ -19,7 +19,6 @@ from dora.structures.models import (
     Structure,
     StructureMember,
     StructurePutativeMember,
-    StructureSource,
 )
 from dora.users.models import User
 
@@ -365,49 +364,6 @@ class StructureTestCase(APITestCase):
         self.assertEqual(response.data["can_edit_members"], False)
         self.assertEqual(response.data["can_edit_services"], False)
 
-    # Adding
-
-    def test_can_add_structure(self):
-        response = self.client.post(
-            "/structures/",
-            DUMMY_STRUCTURE,
-        )
-        self.assertEqual(response.status_code, 201)
-        slug = response.data["slug"]
-        Structure.objects.get(slug=slug)
-
-    def test_adding_structure_populates_creator_last_editor(self):
-        response = self.client.post(
-            "/structures/",
-            DUMMY_STRUCTURE,
-        )
-        self.assertEqual(response.status_code, 201)
-        slug = response.data["slug"]
-        new_structure = Structure.objects.get(slug=slug)
-        self.assertEqual(new_structure.creator, self.me)
-        self.assertEqual(new_structure.last_editor, self.me)
-
-    def test_adding_structure_sets_source(self):
-        response = self.client.post(
-            "/structures/",
-            DUMMY_STRUCTURE,
-        )
-        self.assertEqual(response.status_code, 201)
-        slug = response.data["slug"]
-        s = Structure.objects.get(slug=slug)
-        self.assertEqual(s.source, StructureSource.objects.get(value="porteur"))
-
-    def test_adding_structure_by_superuser_sets_source(self):
-        self.client.force_authenticate(user=self.superuser)
-        response = self.client.post(
-            "/structures/",
-            DUMMY_STRUCTURE,
-        )
-        self.assertEqual(response.status_code, 201)
-        slug = response.data["slug"]
-        s = Structure.objects.get(slug=slug)
-        self.assertEqual(s.source, StructureSource.objects.get(value="equipe-dora"))
-
     # Deleting
 
     def test_cant_delete_structure(self):
@@ -491,24 +447,6 @@ class StructureMemberTestCase(APITestCase):
         # Structure dans un autre departement (pour tester les gestionnaires de territoire)
         self.struct_44 = make_structure(department="44")
         make_structure_member(user=self.me, structure=self.struct_44, is_admin=True)
-
-    def test_create_struct_creates_member(self):
-        # For now, this is only open to staff members
-        user = baker.make("users.User", is_valid=True)
-        self.client.force_authenticate(user=user)
-        member = StructureMember.objects.filter(user=user).first()
-        self.assertIsNone(member)
-        response = self.client.post(
-            "/structures/",
-            DUMMY_STRUCTURE,
-        )
-        self.assertEqual(response.status_code, 201)
-        slug = response.data["slug"]
-        struct = Structure.objects.get(slug=slug)
-        member = StructureMember.objects.filter(user=user).first()
-        self.assertIsNotNone(member)
-        self.assertEqual(member.structure, struct)
-        self.assertTrue(member.is_admin)
 
     # Visibility lists
 
@@ -1316,6 +1254,32 @@ def structure_admin_client(api_client):
     make_structure_member(user=user, structure=structure, is_admin=True)
     api_client.force_authenticate(user=user)
     return api_client, structure
+
+
+@pytest.mark.parametrize("is_staff", [False, True])
+def test_cant_add_structure(api_client, is_staff):
+    api_client.force_authenticate(user=make_user(is_staff=is_staff))
+
+    response = api_client.post("/structures/", DUMMY_STRUCTURE)
+
+    assert response.status_code == 405
+    assert not Structure.objects.filter(siret=DUMMY_STRUCTURE["siret"]).exists()
+
+
+def test_update_ignores_siret(structure_admin_client):
+    client, structure = structure_admin_client
+    old_siret = structure.siret
+
+    response = client.patch(
+        f"/structures/{structure.slug}/",
+        {"siret": "12345678901234", "name": "Nouveau nom"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    structure.refresh_from_db()
+    assert structure.siret == old_siret
+    assert structure.name == "Nouveau nom"
 
 
 @pytest.mark.parametrize(
