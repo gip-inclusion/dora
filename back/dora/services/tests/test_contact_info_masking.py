@@ -22,7 +22,7 @@ def test_service_list_does_not_expose_contact_info(api_client):
     response = api_client.get("/services/")
 
     assert response.status_code == 200
-    [service] = response.data
+    [service] = response.data["results"]
     assert not CONTACT.keys() & service.keys()
 
 

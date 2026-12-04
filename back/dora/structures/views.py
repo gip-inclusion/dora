@@ -11,7 +11,7 @@ from unidecode import unidecode
 from dora import onboarding
 from dora.core.models import ModerationStatus
 from dora.core.notify import send_moderation_notification
-from dora.core.pagination import OptionalPageNumberPagination
+from dora.core.pagination import DefaultPageNumberPagination
 from dora.services.models import Service
 from dora.structures.emails import send_invitation_email
 from dora.structures.models import (
@@ -43,7 +43,7 @@ class StructureViewSet(
 ):
     serializer_class = StructureSerializer
     permission_classes = [StructurePermission]
-    pagination_class = OptionalPageNumberPagination
+    pagination_class = DefaultPageNumberPagination
 
     lookup_field = "slug"
 
