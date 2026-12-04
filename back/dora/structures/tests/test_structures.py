@@ -1668,3 +1668,59 @@ def test_admin_cannot_move_membership_to_another_structure(api_client):
     membership.refresh_from_db()
     assert membership.structure == structure
     assert not other_structure.is_member(structure_admin)
+
+
+@pytest.mark.parametrize(
+    ("make_requesting_user", "expected_names"),
+    [
+        pytest.param(lambda structure: None, [], id="anonymous"),
+        pytest.param(lambda structure: make_user(), [], id="non_member"),
+        pytest.param(
+            lambda structure: (
+                StructurePutativeMember.objects.create(
+                    user=make_user(), structure=structure, invited_by_admin=True
+                ).user
+            ),
+            [],
+            id="invited_by_admin",
+        ),
+        pytest.param(
+            lambda structure: make_user(is_manager=True, departments=["44"]),
+            [],
+            id="manager_of_another_department",
+        ),
+        pytest.param(
+            lambda structure: (
+                StructurePutativeMember.objects.create(
+                    user=make_user(), structure=structure, invited_by_admin=False
+                ).user
+            ),
+            ["A. Dmin"],
+            id="pending_member",
+        ),
+        pytest.param(
+            lambda structure: make_user(structure=structure),
+            ["A. Dmin"],
+            id="member",
+        ),
+        pytest.param(
+            lambda structure: make_user(is_manager=True, departments=["31"]),
+            ["A. Dmin"],
+            id="manager_of_the_department",
+        ),
+        pytest.param(
+            lambda structure: make_user(is_staff=True), ["A. Dmin"], id="staff"
+        ),
+    ],
+)
+def test_short_admin_names_restricted_to_members_and_pending_members(
+    api_client, make_requesting_user, expected_names
+):
+    structure = make_structure(department="31")
+    make_user(structure=structure, is_admin=True, first_name="Ada", last_name="Dmin")
+    api_client.force_authenticate(user=make_requesting_user(structure))
+
+    response = api_client.get(f"/structures/{structure.slug}/")
+
+    assert response.status_code == 200
+    assert response.data["short_admin_names"] == expected_names
