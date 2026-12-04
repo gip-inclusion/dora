@@ -88,6 +88,17 @@ def _create_structure(establishment, user, reason):
     return structure
 
 
+def _siret_for_france_travail_check(establishment, structure):
+    # Une antenne n’a pas de SIRET propre : on contrôle celui de sa structure parente
+    if establishment:
+        return establishment.siret
+    if structure.siret:
+        return structure.siret
+    if structure.parent:
+        return structure.parent.siret
+    return None
+
+
 def _is_member_of_structure(structure, user):
     try:
         StructureMember.objects.get(user=user, structure=structure)
@@ -163,7 +174,7 @@ def join_structure(request):
     data = serializer.validated_data
     establishment = data.get("establishment")
     structure = data.get("structure")
-    siret = establishment.siret if establishment else structure.siret
+    siret = _siret_for_france_travail_check(establishment, structure)
 
     if (
         siret
