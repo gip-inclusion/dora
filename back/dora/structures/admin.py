@@ -11,6 +11,7 @@ from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
+from django.views.decorators.http import require_POST
 from unidecode import unidecode
 
 from dora.core.admin import EnumAdmin
@@ -323,12 +324,12 @@ class StructureAdmin(BaseImportAdminMixin, admin.ModelAdmin):
         custom_urls = [
             path(
                 "<path:object_id>/moderation_approve/",
-                self.admin_site.admin_view(self.moderation_approve),
+                self.admin_site.admin_view(require_POST(self.moderation_approve)),
                 name="moderation_approve",
             ),
             path(
                 "<path:object_id>/moderation_reject/",
-                self.admin_site.admin_view(self.moderation_reject),
+                self.admin_site.admin_view(require_POST(self.moderation_reject)),
                 name="moderation_reject",
             ),
             path(
