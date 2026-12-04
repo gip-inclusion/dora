@@ -16,6 +16,7 @@ class OptionalPageNumberPagination(pagination.PageNumberPagination):
 
 class DefaultPageNumberPagination(OptionalPageNumberPagination):
     default_page_size = 50
+    max_page_size = 1000
 
     def get_page_size(self, request):
         return super().get_page_size(request) or self.default_page_size

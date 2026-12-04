@@ -38,7 +38,7 @@ def test_everybody_can_see_models(api_client):
     response = api_client.get("/models/")
 
     assert 200 == response.status_code
-    assert service.slug in [s["slug"] for s in response.data]
+    assert service.slug in [s["slug"] for s in response.data["results"]]
 
 
 def test_models_not_visible_in_service_lists(api_client):
@@ -46,7 +46,7 @@ def test_models_not_visible_in_service_lists(api_client):
     response = api_client.get("/services/")
 
     assert 200 == response.status_code
-    assert service.slug not in [s["slug"] for s in response.data]
+    assert service.slug not in [s["slug"] for s in response.data["results"]]
 
 
 def test_is_model_param_is_true_in_models(api_client):
