@@ -60,11 +60,15 @@ def test_valid_invitation_grants_membership(api_client, structure_with_admin):
     assert not StructurePutativeMember.objects.filter(user=user).exists()
 
 
-def test_expired_invitation_becomes_membership_request(
-    api_client, structure_with_admin
-):
+def test_expired_invitation_requires_admin_approval(api_client, structure_with_admin):
+    # L'invitation expirée est supprimée : l'utilisateur rejoint la file des
+    # demandes de rattachement, que les administrateurs doivent accepter
     user = make_user()
-    make_invitation(INVITATION_MAX_AGE, user=user, structure=structure_with_admin)
+    make_invitation(
+        INVITATION_MAX_AGE + timedelta(days=1),
+        user=user,
+        structure=structure_with_admin,
+    )
 
     response = join_structure(api_client, user, structure_with_admin)
 
@@ -82,7 +86,7 @@ def test_expired_invitation_becomes_membership_request(
 @pytest.mark.parametrize(
     "age,user_is_valid",
     [
-        (INVITATION_MAX_AGE, True),
+        (INVITATION_MAX_AGE + timedelta(days=1), True),
         (timedelta(days=730), True),
         # au-delà de 6 mois, `InvitedUsersTask` ne suit plus l'invitation
         (timedelta(days=200), False),
@@ -105,7 +109,9 @@ def test_command_deletes_expired_invitations(age, user_is_valid):
             id="recent-invitation",
         ),
         pytest.param(
-            lambda: make_invitation(INVITATION_MAX_AGE, user=make_user(is_valid=False)),
+            lambda: make_invitation(
+                INVITATION_MAX_AGE + timedelta(days=1), user=make_user(is_valid=False)
+            ),
             id="followed-by-invited-users-task",
         ),
         pytest.param(
@@ -125,7 +131,7 @@ def test_command_keeps_other_invitations(make_kept):
 
 
 def test_dry_run_deletes_nothing():
-    invitation = make_invitation(INVITATION_MAX_AGE)
+    invitation = make_invitation(INVITATION_MAX_AGE + timedelta(days=1))
 
     call_command("delete_expired_invitations")
 
@@ -135,7 +141,9 @@ def test_dry_run_deletes_nothing():
 def test_resending_expired_invitation_renews_it(api_client, structure_with_admin):
     user = make_user()
     invitation = make_invitation(
-        INVITATION_MAX_AGE, user=user, structure=structure_with_admin
+        INVITATION_MAX_AGE + timedelta(days=1),
+        user=user,
+        structure=structure_with_admin,
     )
     admin = StructureMember.objects.get(
         structure=structure_with_admin, is_admin=True
