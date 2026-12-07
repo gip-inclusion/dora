@@ -68,8 +68,7 @@ class AdminLoginForm(login_form_class):
         email_digest = salted_hmac(
             "admin-login", email, algorithm="sha256"
         ).hexdigest()[:32]
-        ip_key = f"admin-login:ip:{ip}"
-        if cache.get(ip_key, 0) >= settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP:
+        if cache.get(_ip_key(ip), 0) >= settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP:
             # Le formateur JSON ne retient ni `args` ni `extra` : l'empreinte va dans
             # le message (l'IP y figure déjà, via `network.client.ip`)
             blocked_logger.warning(
@@ -86,7 +85,7 @@ class AdminLoginForm(login_form_class):
         except ValidationError as e:
             reasons = [error.code for error in e.error_list]
             if not set(reasons) <= self.OTP_STEP_ERROR_CODES:
-                self._record_failure(email, email_digest, ip, ip_key, reasons)
+                self._record_failure(email, email_digest, ip, reasons)
             raise
 
         user = self.get_user()
@@ -102,11 +101,11 @@ class AdminLoginForm(login_form_class):
         )
         return cleaned_data
 
-    def _record_failure(self, email, email_digest, ip, ip_key, reasons):
+    def _record_failure(self, email, email_digest, ip, reasons):
         # Des requêtes parallèles peuvent passer la vérification de la limite
         # avant que leurs échecs soient comptés : le dépassement reste borné par
         # le nombre de workers, et chaque échec est compté et journalisé
-        blocked = _increment(ip_key) >= settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP
+        blocked = _increment(_ip_key(ip)) >= settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP
 
         log_payload = {"legal": True, "ip": ip}
         user_id = (
@@ -129,6 +128,10 @@ class AdminLoginForm(login_form_class):
                 "blocked": blocked,
             },
         )
+
+
+def _ip_key(ip):
+    return f"admin-login:ip:{ip}"
 
 
 def _increment(key):
