@@ -236,22 +236,41 @@ class ServiceViewSet(
         d = serializer.validated_data
 
         service = self.get_object()
-        recipients = {admin.email for admin in service.structure.admins}
+        structure = service.structure
+        recipients = {admin.email for admin in structure.admins}
         last_editor = service.last_editor
         # L'éditeur a pu être retiré de la structure depuis sa dernière modification
         if (
             last_editor
+            and last_editor.is_valid
             and last_editor.is_active
-            and service.structure.is_member(last_editor)
+            and structure.is_member(last_editor)
         ):
             recipients.add(last_editor.email)
+
+        # Structure sans admin ni éditeur membre : le support est prévenu, et le
+        # signalement va aux autres membres, sinon aux contacts du service ou de la
+        # structure, qui n'ont pas forcément de compte pour modifier le service
+        is_fallback = not recipients
+        can_edit = True
+        if is_fallback:
+            recipients = set(
+                structure.membership.filter(
+                    user__is_valid=True, user__is_active=True
+                ).values_list("user__email", flat=True)
+            )
+        if not recipients:
+            can_edit = False
+            fallback_email = service.contact_email or structure.email
+            if fallback_email:
+                recipients.add(fallback_email)
 
         send_service_feedback_email(
             service.name,
             service.get_absolute_url(),
-            False,
+            can_edit,
             list(recipients),
-            d["notify_support"],
+            d["notify_support"] or is_fallback,
             d["reasons"],
             request.user.get_full_name(),
             request.user.email,
@@ -844,7 +863,7 @@ def post_di_service_feedback(request, di_id: str):
     send_service_feedback_email(
         service_name,
         service_url,
-        True,
+        False,
         [contact_email] if contact_email else [],
         d["notify_support"],
         d["reasons"],

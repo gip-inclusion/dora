@@ -12,7 +12,7 @@ from dora.services.models import Service
 def send_service_feedback_email(
     service_name,
     service_url,
-    is_di,
+    can_edit,
     recipients,
     notify_support,
     reasons,
@@ -30,7 +30,7 @@ def send_service_feedback_email(
     context = {
         "service_name": service_name,
         "service_url": service_url,
-        "is_di": is_di,
+        "can_edit": can_edit,
         "reasons": reasons,
         "name": name,
         "email": email,
