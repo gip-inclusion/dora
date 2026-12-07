@@ -138,13 +138,14 @@ class StructureSerializer(serializers.ModelSerializer):
         return sorted(set(value or [])) or None
 
     def validate_is_obsolete(self, value):
-        # La (dés)activation d'une structure relève de la modération ; une valeur
-        # inchangée reste acceptée, le formulaire d'édition renvoyant le champ.
+        # La (dés)activation d'une structure est réservée à l'équipe DORA et aux
+        # gestionnaires de territoire ; une valeur inchangée reste acceptée, le
+        # formulaire d'édition renvoyant le champ.
         user = self.context["request"].user
         if self.instance is not None and value != self.instance.is_obsolete:
             if not (user.is_staff or self.instance.is_manager(user)):
                 raise exceptions.PermissionDenied(
-                    "La désactivation et la réactivation d’une structure sont réservées à la modération."
+                    "La désactivation et la réactivation d’une structure sont réservées à l’équipe DORA et aux gestionnaires de territoire."
                 )
         return value
 
