@@ -48,7 +48,7 @@
 {% endblock %}
 
 {% block cta %}
-  {% if not is_di %}
+  {% if can_edit %}
     <mj-button mj-class="cta" href="{{ service_url }}/editer">
       Actualiser mon service
     </mj-button>

@@ -237,21 +237,41 @@ class ServiceViewSet(
         d = serializer.validated_data
 
         service = self.get_object()
-        recipients = set()
-        if service.last_editor:
-            recipients.add(service.last_editor.email)
-        recipients.update(admin.email for admin in service.structure.admins)
+        structure = service.structure
+        recipients = {admin.email for admin in structure.admins}
+        last_editor = service.last_editor
+        # L'éditeur a pu être retiré de la structure depuis sa dernière modification
+        if (
+            last_editor
+            and structure.active_membership.filter(user=last_editor).exists()
+        ):
+            recipients.add(last_editor.email)
+
+        # Structure sans admin ni éditeur membre : le support est prévenu, et le
+        # signalement va aux autres membres, sinon aux contacts du service ou de la
+        # structure, qui n'ont pas forcément de compte pour modifier le service
+        is_fallback = not recipients
+        can_edit = True
+        if is_fallback:
+            recipients = set(
+                structure.active_membership.values_list("user__email", flat=True)
+            )
+        if not recipients:
+            can_edit = False
+            fallback_email = service.contact_email or structure.email
+            if fallback_email:
+                recipients.add(fallback_email)
 
         send_service_feedback_email(
             service.name,
             service.get_absolute_url(),
-            False,
             list(recipients),
-            d["notify_support"],
+            d["notify_support"] or is_fallback,
             d["reasons"],
             request.user.get_full_name(),
             request.user.email,
             d["details"],
+            can_edit=can_edit,
         )
 
         return Response(status=201)
@@ -850,13 +870,13 @@ def post_di_service_feedback(request, di_id: str):
     send_service_feedback_email(
         service_name,
         service_url,
-        True,
         [contact_email] if contact_email else [],
         d["notify_support"],
         d["reasons"],
         request.user.get_full_name(),
         request.user.email,
         d["details"],
+        can_edit=False,
     )
 
     return Response(status=201)
