@@ -6,9 +6,9 @@ from django.core.exceptions import SuspiciousOperation
 from mozilla_django_oidc.auth import (
     OIDCAuthenticationBackend as MozillaOIDCAuthenticationBackend,
 )
-from rest_framework.authtoken.models import Token
 
 from dora.logs import logger as core_logger
+from dora.rest_auth.tokens import rotate_token
 
 logger = getLogger(__name__)
 
@@ -215,9 +215,4 @@ class OIDCAuthenticationBackend(MozillaOIDCAuthenticationBackend):
                 "Utilisateur non renseigné pour la création du token DRF"
             )
 
-        token, created = Token.objects.get_or_create(user=user)
-
-        if created:
-            logger.info("Initialisation du token DRF pour l'utilisateur %s", user)
-
-        return token
+        return rotate_token(user)

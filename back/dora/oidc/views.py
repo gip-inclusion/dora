@@ -22,6 +22,7 @@ from rest_framework.decorators import api_view, permission_classes
 
 from dora.auth_links.utils import generate_auth_code
 from dora.core.constants import FRONTEND_CALLBACK_URL
+from dora.rest_auth.tokens import revoke_token
 
 logger = logging.getLogger(__name__)
 
@@ -190,5 +191,8 @@ class CustomLogoutView(OIDCLogoutView):
         elif not request.session.get(settings.SESAME_SESSION_NAME):
             # jeter une erreur ici est un peu violent, on se contentera d'un warning
             logger.warning("Vérification de la déconnexion impossible (lien direct)")
+
+        if request.user.is_authenticated:
+            revoke_token(request.user)
 
         return super().post(request)
