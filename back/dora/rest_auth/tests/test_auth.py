@@ -1,3 +1,4 @@
+import pytest
 from django.conf import settings
 from django.core.cache import cache
 from model_bakery import baker
@@ -5,8 +6,9 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from dora.auth_links.utils import generate_auth_code
+from dora.core.constants import SIREN_FRANCE_TRAVAIL
 from dora.core.models import ModerationStatus
-from dora.core.test_utils import make_structure, make_structure_member
+from dora.core.test_utils import make_structure, make_structure_member, make_user
 from dora.structures.models import Structure, StructureMember, StructurePutativeMember
 
 DUMMY_SIRET = "12345678901234"
@@ -245,3 +247,29 @@ class TokenExchangeTestCase(APITestCase):
         response = self.client.post("/auth/token-exchange/", {"code": code})
 
         self.assertEqual(response.status_code, 404)
+
+
+@pytest.mark.parametrize(
+    "email,expected_status",
+    [
+        ("agent@example.com", 403),
+        ("agent@francetravail.fr", 200),
+    ],
+)
+def test_join_france_travail_branch_without_siret(api_client, email, expected_status):
+    parent = make_structure(siret=SIREN_FRANCE_TRAVAIL + "12345")
+    branch = make_structure(parent=parent)
+    branch.siret = None
+    branch.save(update_fields=["siret"])
+    user = make_user(email=email)
+    api_client.force_authenticate(user=user)
+
+    response = api_client.post(
+        "/auth/join-structure/",
+        {"structureSlug": branch.slug, "cguVersion": "20230805"},
+    )
+
+    assert response.status_code == expected_status
+    assert StructureMember.objects.filter(user=user, structure=branch).exists() == (
+        expected_status == 200
+    )
