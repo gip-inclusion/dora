@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from urllib.parse import quote
 
 import pytest
@@ -51,6 +52,28 @@ def test_can_invite_to_existing_structure(api_client):
     )
     assert response.status_code == 201
     assert len(mail.outbox) == 1
+
+
+def test_invite_first_admin_locks_structure(api_client):
+    structure = make_structure(siret=TEST_SIRET)
+    user = make_user(is_staff=False, is_manager=True, departments=[31])
+    api_client.force_authenticate(user=user)
+
+    with patch.object(
+        Structure.objects,
+        "select_for_update",
+        wraps=Structure.objects.select_for_update,
+    ) as select_for_update:
+        response = api_client.post(
+            "/auth/invite-first-admin/",
+            {"siret": TEST_SIRET, "invitee_email": "foo@bar.com"},
+        )
+
+    assert response.status_code == 201
+    select_for_update.assert_called_once()
+    assert StructurePutativeMember.objects.get(
+        structure=structure, user__email="foo@bar.com"
+    ).is_admin
 
 
 def test_anonymous_cant_invite(api_client):
