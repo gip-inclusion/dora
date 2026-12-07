@@ -5,10 +5,7 @@
   import FormErrors from "#lib/components/forms/form-errors.svelte";
   import LinkButton from "#lib/components/display/link-button.svelte";
   import Form from "#lib/components/forms/form.svelte";
-  import {
-    createStructure,
-    modifyStructure,
-  } from "#lib/requests/structures.ts";
+  import { modifyStructure } from "#lib/requests/structures.ts";
   import type { Structure, StructuresOptions } from "#lib/types.ts";
   import { structureSchema } from "#lib/validation/schemas/structure.ts";
   import StructureEditionFields from "./structure-edition-fields.svelte";
@@ -16,14 +13,12 @@
   interface Props {
     structure: Structure;
     structuresOptions: StructuresOptions;
-    modify?: boolean;
     onRefresh?: () => Promise<void>;
   }
 
   let {
     structure = $bindable(),
     structuresOptions,
-    modify = false,
     onRefresh,
   }: Props = $props();
 
@@ -31,7 +26,6 @@
 
   const serverErrors = {
     _default: {},
-    siret: { unique: "Cette structure existe déjà" },
   };
 
   function handleChange(validatedData) {
@@ -39,13 +33,11 @@
   }
 
   function handleSubmit(validatedData) {
-    return modify
-      ? modifyStructure(validatedData)
-      : createStructure(validatedData);
+    return modifyStructure(validatedData);
   }
 
   async function handleSuccess(result) {
-    if (modify && onRefresh) {
+    if (onRefresh) {
       await onRefresh();
     }
     goto(`/structures/${result.slug}`);

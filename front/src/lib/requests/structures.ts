@@ -65,19 +65,6 @@ export async function getStructure(
   return (await fetchData<Structure>(url, fetchFunction)).data;
 }
 
-export function createStructure(structure) {
-  const url = `${getApiURL()}/structures/`;
-  const method = "POST";
-  return fetch(url, {
-    method,
-    headers: {
-      Accept: "application/json; version=1.0",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(structure),
-  });
-}
-
 export function modifyStructure(structure) {
   const url = `${getApiURL()}/structures/${structure.slug}/`;
 

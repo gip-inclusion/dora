@@ -129,6 +129,7 @@ class StructureSerializer(serializers.ModelSerializer):
             "parent_name",
             "parent_slug",
             "parent_siret",
+            "siret",
             "typology",
         ]
 
