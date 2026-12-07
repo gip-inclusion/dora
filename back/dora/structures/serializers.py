@@ -143,7 +143,7 @@ class StructureSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         if self.instance is not None and value != self.instance.is_obsolete:
             if not (user.is_staff or self.instance.is_manager(user)):
-                raise serializers.ValidationError(
+                raise exceptions.PermissionDenied(
                     "La désactivation et la réactivation d’une structure sont réservées à la modération."
                 )
         return value

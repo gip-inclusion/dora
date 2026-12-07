@@ -1309,8 +1309,7 @@ def test_structure_admin_cannot_change_is_obsolete(api_client, is_obsolete):
         f"/structures/{structure.slug}/", {"is_obsolete": is_obsolete}, format="json"
     )
 
-    assert response.status_code == 400
-    assert "is_obsolete" in response.data
+    assert response.status_code == 403
     structure.refresh_from_db()
     assert structure.is_obsolete is not is_obsolete
 
