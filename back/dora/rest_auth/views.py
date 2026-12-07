@@ -144,6 +144,12 @@ def _add_user_to_adminless_structure(structure, user):
 
 
 def _add_user_to_structure_or_waitlist(structure, user):
+    # Une invitation expirée ne donne plus accès à la structure : on la supprime
+    # et l'utilisateur passe par une demande de rattachement
+    StructurePutativeMember.objects.expired_invitations().filter(
+        user=user, structure=structure
+    ).delete()
+
     # Si l'utilisateur a été invité, on le valide directement
     try:
         pm = StructurePutativeMember.objects.get(

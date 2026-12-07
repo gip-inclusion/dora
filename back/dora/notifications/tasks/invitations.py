@@ -10,7 +10,7 @@ from dora.structures.emails import (
     send_admin_invited_users_90_notification,
     send_admin_self_invited_users_notification,
 )
-from dora.structures.models import StructurePutativeMember
+from dora.structures.models import INVITATION_MAX_AGE, StructurePutativeMember
 from dora.users.emails import send_invitation_reminder
 
 from .core import Task, TaskError
@@ -53,7 +53,7 @@ class InvitedUsersTask(Task):
             case 5:
                 return notification.created_at + relativedelta(days=90) <= now
             case 6:
-                return notification.created_at + relativedelta(days=120) <= now
+                return notification.created_at + INVITATION_MAX_AGE <= now
             case _:
                 return False
 
