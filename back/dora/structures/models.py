@@ -63,7 +63,7 @@ def make_unique_slug(instance, value, length=20):
 
 
 # Durée de validité d'une invitation envoyée par un administrateur,
-# alignée sur le cycle de relances des invitations (`InvitedUsersTask`)
+# reprise par `InvitedUsersTask` pour clore son cycle de relances
 INVITATION_MAX_AGE = timedelta(days=120)
 
 
