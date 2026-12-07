@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 #
-set -e
+set -euo pipefail
 
-curl -fSL https://github.com/axllent/mailpit/releases/download/v1.30.1/mailpit-linux-amd64.tar.gz | tar -xz mailpit
+# Version et empreinte SHA-256 de mailpit-linux-amd64.tar.gz publiées sur
+# https://github.com/axllent/mailpit/releases
+MAILPIT_VERSION=v1.34.1
+MAILPIT_SHA256=018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc
+
+curl -fSL -o mailpit.tar.gz "https://github.com/axllent/mailpit/releases/download/${MAILPIT_VERSION}/mailpit-linux-amd64.tar.gz"
+echo "${MAILPIT_SHA256}  mailpit.tar.gz" | sha256sum -c -
+tar -xzf mailpit.tar.gz mailpit
+rm mailpit.tar.gz
