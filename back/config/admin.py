@@ -40,9 +40,9 @@ class AdminLoginAction(enum.StrEnum):
 class AdminLoginForm(login_form_class):
     """Formulaire de connexion à l'admin, limité et journalisé.
 
-    Après `ADMIN_LOGIN_MAX_FAILURES_PER_IP` échecs depuis une même IP, ou
-    `ADMIN_LOGIN_MAX_FAILURES_PER_EMAIL` pour un même email, les tentatives sont
-    refusées pendant `ADMIN_LOGIN_LOCKOUT_MINUTES` après le dernier échec.
+    Après `ADMIN_LOGIN_MAX_FAILURES_PER_IP` échecs depuis une même IP, les
+    tentatives sont refusées pendant `ADMIN_LOGIN_LOCKOUT_MINUTES` après le
+    dernier échec.
     """
 
     # Étapes normales de la 2FA, ni comptées ni journalisées comme des échecs.
@@ -64,18 +64,11 @@ class AdminLoginForm(login_form_class):
 
         ip = get_client_ip(self.request)
         # Le champ n'est pas validé comme un email : il peut contenir un mot de
-        # passe saisi par erreur, qui ne doit apparaître ni en cache ni en log
+        # passe saisi par erreur, qui ne doit pas apparaître en log
         email_digest = salted_hmac(
             "admin-login", email, algorithm="sha256"
         ).hexdigest()[:32]
-        email_key = f"admin-login:email:{email_digest}"
-        limits = {
-            f"admin-login:ip:{ip}": settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP,
-            email_key: settings.ADMIN_LOGIN_MAX_FAILURES_PER_EMAIL,
-        }
-
-        counts = cache.get_many(limits)
-        if any(counts.get(key, 0) >= limit for key, limit in limits.items()):
+        if cache.get(_ip_key(ip), 0) >= settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP:
             # Le formateur JSON ne retient ni `args` ni `extra` : l'empreinte va dans
             # le message (l'IP y figure déjà, via `network.client.ip`)
             blocked_logger.warning(
@@ -92,10 +85,9 @@ class AdminLoginForm(login_form_class):
         except ValidationError as e:
             reasons = [error.code for error in e.error_list]
             if not set(reasons) <= self.OTP_STEP_ERROR_CODES:
-                self._record_failure(email, email_digest, ip, limits, reasons)
+                self._record_failure(email, email_digest, ip, reasons)
             raise
 
-        cache.delete(email_key)
         user = self.get_user()
         logger.info(
             "Connexion à l'admin",
@@ -109,13 +101,11 @@ class AdminLoginForm(login_form_class):
         )
         return cleaned_data
 
-    def _record_failure(self, email, email_digest, ip, limits, reasons):
+    def _record_failure(self, email, email_digest, ip, reasons):
         # Des requêtes parallèles peuvent passer la vérification de la limite
         # avant que leurs échecs soient comptés : le dépassement reste borné par
         # le nombre de workers, et chaque échec est compté et journalisé
-        blocked = False
-        for key, limit in limits.items():
-            blocked |= _increment(key) >= limit
+        blocked = _increment(_ip_key(ip)) >= settings.ADMIN_LOGIN_MAX_FAILURES_PER_IP
 
         log_payload = {"legal": True, "ip": ip}
         user_id = (
@@ -138,6 +128,10 @@ class AdminLoginForm(login_form_class):
                 "blocked": blocked,
             },
         )
+
+
+def _ip_key(ip):
+    return f"admin-login:ip:{ip}"
 
 
 def _increment(key):
