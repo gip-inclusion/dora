@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { isHttpError, isRedirect } from "@sveltejs/kit";
-import { load } from "../../routes/nexus/auto-login/+page.server";
+
+vi.mock("$app/env/private", () => ({ FRONT_PROXY_SECRET: "s3cret" }));
+
+// Import after mocks are set up
+const { load } = await import("../../routes/nexus/auto-login/+page.server");
 
 const PLATEFORME_URL =
   "https://plateforme.inclusion.gouv.fr/insertion/orientations/dora--1234/job-seeker/?mtm_campaign=DORA";
@@ -62,7 +66,8 @@ describe("auto-connexion Nexus sortante", () => {
 
     const [, init] = vi.mocked(fetch).mock.calls[0];
     const headers = new Headers(init?.headers as HeadersInit);
-    expect(headers.get("X-Forwarded-For")).toBe("203.0.113.9");
+    expect(headers.get("X-Dora-Client-Ip")).toBe("203.0.113.9");
+    expect(headers.get("X-Dora-Proxy-Secret")).toBe("s3cret");
     expect(headers.get("Authorization")).toBe("Token un-token");
   });
 
