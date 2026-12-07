@@ -25,7 +25,7 @@ import dora.data_inclusion.client
 from dora.core.utils import code_insee_to_code_dept
 from dora.decoupage_administratif.models import AdminDivisionType
 from dora.decoupage_administratif.utils import get_zone_eligibilite_choices
-from dora.services.enums import ServiceStatus
+from dora.services.enums import DORA_FORM, ServiceStatus
 from dora.services.utils import (
     get_emplois_service_uid,
     get_kinds_labels,
@@ -108,8 +108,7 @@ class ModelCreatablePrimaryKeyRelatedField(CreatablePrimaryKeyRelatedField):
         return value.name if value.structure else value.id
 
 
-# Marqueur v1 du formulaire Dora, et mode v2 qu'il remplace (cf. `_validate_dora_form`).
-DORA_FORM = "formulaire-dora"
+# Mode v2 que le marqueur v1 `DORA_FORM` remplace (cf. `_validate_dora_form`).
 MOBILISATION_LINK_MODE = ModeMobilisation.UTILISER_LIEN_MOBILISATION.value
 
 

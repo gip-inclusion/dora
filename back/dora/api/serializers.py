@@ -340,7 +340,7 @@ class ServiceSerializer(serializers.ModelSerializer):
             return obj.coach_orientation_modes_external_form_link
         elif "completer-le-formulaire-dadhesion" in beneficiaries_access_mode_values:
             return obj.beneficiaries_access_modes_external_form_link
-        elif "formulaire-dora" in coach_orientation_mode_values:
+        elif obj.is_dora_form_activated():
             return obj.get_dora_form_url()
         return obj.online_form if obj.online_form else None
 

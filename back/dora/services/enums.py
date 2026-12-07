@@ -1,5 +1,7 @@
 from django.db import models
 
+DORA_FORM = "formulaire-dora"
+
 
 class ServiceStatus(models.TextChoices):
     SUGGESTION = "SUGGESTION", "Suggestion"
