@@ -90,6 +90,7 @@ def test_expired_invitation_becomes_membership_request(
 )
 def test_command_deletes_expired_invitations(age, user_is_valid):
     invitation = make_invitation(age, user=make_user(is_valid=user_is_valid))
+    assert StructurePutativeMember.objects.filter(pk=invitation.pk).exists()
 
     call_command("delete_expired_invitations", "--wet-run")
 
