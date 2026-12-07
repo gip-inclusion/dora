@@ -2,10 +2,12 @@ import importlib
 
 import pytest
 from django.apps import apps as django_apps
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from model_bakery import baker
 
 from dora.core.test_utils import make_model, make_service, make_structure
+from dora.core.uploads import structure_document_prefix
 from dora.services.enums import ServiceStatus
 from dora.services.models import (
     FranceTravailOrientableService,
@@ -662,11 +664,153 @@ def test_service_api_rejects_duplicate_form_names(api_client):
 
     response = api_client.patch(
         f"/services/{service.slug}/",
-        {"forms": ["prod/42/a1b2/dossier.pdf", "prod/42/c3d4/dossier.pdf"]},
+        {
+            "forms": [
+                document_key(structure, "a1b2/dossier.pdf"),
+                document_key(structure, "c3d4/dossier.pdf"),
+            ]
+        },
     )
 
     assert 400 == response.status_code
     assert "forms" in response.data
+
+
+def document_key(structure, name="abcd/dossier.pdf"):
+    return f"{structure_document_prefix(structure.pk)}{name}"
+
+
+@pytest.fixture
+def member_client(api_client):
+    user = baker.make("users.User", is_valid=True)
+    api_client.force_authenticate(user=user)
+    api_client.user = user
+    api_client.structure = make_structure(user)
+    return api_client
+
+
+def make_draft(structure, **kwargs):
+    return make_service(structure=structure, status=ServiceStatus.DRAFT, **kwargs)
+
+
+def send_forms(client, target, forms):
+    own = client.structure
+    if target == "service_creation":
+        payload = {"structure": own.slug, "forms": forms, **DUMMY_SERVICE}
+        return client.post("/services/", payload)
+    if target == "service_update":
+        return client.patch(f"/services/{make_draft(own).slug}/", {"forms": forms})
+    model = make_model(structure=own)
+    return client.patch(f"/models/{model.slug}/", {"forms": forms})
+
+
+@pytest.mark.parametrize(
+    "target", ["service_creation", "service_update", "model_update"]
+)
+@pytest.mark.parametrize(
+    "make_key",
+    [
+        lambda own: document_key(make_structure()),
+        lambda own: f"{settings.ENVIRONMENT}/#orientations/abcd/piece-jointe.pdf",
+        lambda own: document_key(own, f"../{make_structure().pk}/abcd/dossier.pdf"),
+        lambda own: document_key(own, f"..\\{make_structure().pk}\\abcd\\dossier.pdf"),
+    ],
+    ids=["other_structure", "orientation", "traversal", "traversal_backslash"],
+)
+def test_foreign_document_is_rejected(member_client, target, make_key):
+    response = send_forms(member_client, target, [make_key(member_client.structure)])
+
+    assert 400 == response.status_code
+    assert "forms" in response.data
+
+
+def own_document(own):
+    return make_draft(own), {"forms": [document_key(own)]}
+
+
+def already_present_document(own):
+    foreign = document_key(make_structure())
+    return make_draft(own, forms=[foreign]), {
+        "forms": [foreign, document_key(own, "efgh/attestation.pdf")]
+    }
+
+
+def model_document_at_creation(own):
+    model = make_model(forms=[document_key(make_structure())])
+    payload = {"structure": own.slug, "model": model.slug, **DUMMY_SERVICE}
+    return None, {**payload, "forms": model.forms}
+
+
+def model_document_when_detaching(own):
+    model = make_model(forms=[document_key(make_structure())])
+    service = make_draft(own, model=model, forms=model.forms)
+    return service, {"model": None, "forms": model.forms}
+
+
+def new_model_document_when_detaching(own):
+    model = make_model(forms=[document_key(make_structure())])
+    service = make_draft(own, model=model)
+    return service, {"model": None, "forms": model.forms}
+
+
+def new_model_document_without_model_in_payload(own):
+    model = make_model(forms=[document_key(make_structure())])
+    return make_draft(own, model=model), {"forms": model.forms}
+
+
+def legacy_non_normalized_document(own):
+    legacy = "https://example.com/dossier.pdf"
+    return make_draft(own, forms=[legacy]), {"forms": [legacy]}
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        own_document,
+        already_present_document,
+        model_document_at_creation,
+        model_document_when_detaching,
+        new_model_document_when_detaching,
+        new_model_document_without_model_in_payload,
+        legacy_non_normalized_document,
+    ],
+)
+def test_legitimate_document_is_accepted(member_client, scenario):
+    service, payload = scenario(member_client.structure)
+
+    if service is None:
+        response = member_client.post("/services/", payload)
+    else:
+        response = member_client.patch(f"/services/{service.slug}/", payload)
+
+    assert response.status_code in (200, 201)
+    assert response.data["forms"] == payload["forms"]
+
+
+@pytest.mark.parametrize(
+    "editable_source, expected_status", [(True, 201), (False, 400)]
+)
+def test_model_from_service_inherits_its_documents(
+    member_client, editable_source, expected_status
+):
+    # Modèle créé dans une autre structure que celle du service source
+    source_structure = (
+        make_structure(member_client.user) if editable_source else make_structure()
+    )
+    service = make_draft(source_structure, forms=[document_key(source_structure)])
+
+    response = member_client.post(
+        "/models/",
+        {
+            "structure": member_client.structure.slug,
+            "service": service.slug,
+            "forms": service.forms,
+            **DUMMY_SERVICE,
+        },
+    )
+
+    assert expected_status == response.status_code
+    assert editable_source or "forms" in response.data
 
 
 recompute_migration = importlib.import_module(
