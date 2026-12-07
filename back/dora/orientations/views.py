@@ -100,7 +100,11 @@ class OrientationViewSet(
     def _lock_pending_orientation(self, orientation: Orientation) -> Orientation:
         # À appeler dans une transaction : le verrou sérialise deux décisions
         # concurrentes, et seule une orientation en attente peut être décidée.
-        locked = Orientation.objects.select_for_update().get(pk=orientation.pk)
+        locked = (
+            Orientation.objects.select_for_update(of=("self",))
+            .select_related("emplois_orientation_data")
+            .get(pk=orientation.pk)
+        )
         if locked.status != OrientationStatus.PENDING:
             raise OrientationAlreadyProcessed()
         return locked
