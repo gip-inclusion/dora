@@ -1,10 +1,16 @@
+from datetime import date
+
 import pytest
 from data_inclusion.schema.v1 import ModeAccueil
+from data_inclusion.schema.v1 import Service as DiService
 from data_inclusion.schema.v1.publics import Public as DiPublic
 from django.contrib.gis.geos import Point
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from django.utils.timezone import timedelta
 from model_bakery import baker
+from pydantic import ValidationError
 
 from dora.core.constants import WGS84
 from dora.core.test_utils import make_service, make_structure, make_user
@@ -713,3 +719,226 @@ def test_service_transforms_empty_eligibility_zone_list_to_national_code(
     assert response.status_code == 200
 
     assert response.data["zone_eligibilite"] == ["france"]
+
+
+def test_orientable_service_with_dora_form_passes_internal_emplois_form_url_as_lien_mobilisation(
+    authenticated_user,
+    api_client,
+):
+    service = make_service(
+        status=ServiceStatus.PUBLISHED, contact_email="contact@email.com"
+    )
+
+    service.coach_orientation_modes.add(
+        CoachOrientationMode.objects.get(value="formulaire-dora")
+    )
+
+    response = api_client.get(f"/api/v2/services/{service.id}/")
+
+    assert response.status_code == 200
+
+    assert response.data["lien_mobilisation"] == service.get_emplois_form_url()
+    assert response.data["modes_mobilisation"] == ["utiliser-lien-mobilisation"]
+
+
+def test_non_orientable_service_passes_stored_mobilisation_link_as_lien_mobilisation(
+    authenticated_user,
+    api_client,
+):
+    service = make_service(
+        status=ServiceStatus.PUBLISHED, mobilisation_link="https://my-link.com"
+    )
+
+    response = api_client.get(
+        f"/api/v2/services/{service.id}/",
+    )
+    assert response.status_code == 200
+
+    assert response.data["lien_mobilisation"] == "https://my-link.com"
+    assert response.data["modes_mobilisation"] == ["utiliser-lien-mobilisation"]
+
+
+# API publique : modes et lien de mobilisation
+
+
+def test_modes_mobilisation_is_sorted_and_includes_the_link_mode(
+    authenticated_user, api_client
+):
+    service = make_service(
+        status=ServiceStatus.PUBLISHED,
+        contact_email="contact@email.com",
+        mobilisation_modes=["telephoner", "envoyer-un-courriel", "se-presenter"],
+    )
+    service.coach_orientation_modes.add(
+        CoachOrientationMode.objects.get(value="formulaire-dora")
+    )
+
+    response = api_client.get(f"/api/v2/services/{service.id}/")
+
+    assert response.status_code == 200
+    assert response.json()["modes_mobilisation"] == [
+        "envoyer-un-courriel",
+        "se-presenter",
+        "telephoner",
+        "utiliser-lien-mobilisation",
+    ]
+
+
+def test_modes_mobilisation_is_stable_across_requests(authenticated_user, api_client):
+    service = make_service(
+        status=ServiceStatus.PUBLISHED,
+        contact_email="contact@email.com",
+        mobilisation_modes=["telephoner", "envoyer-un-courriel", "se-presenter"],
+    )
+    service.coach_orientation_modes.add(
+        CoachOrientationMode.objects.get(value="formulaire-dora")
+    )
+
+    orders = {
+        tuple(
+            api_client.get(f"/api/v2/services/{service.id}/").json()[
+                "modes_mobilisation"
+            ]
+        )
+        for _ in range(5)
+    }
+
+    assert len(orders) == 1
+
+
+def test_modes_mobilisation_does_not_duplicate_a_declared_link_mode(
+    authenticated_user, api_client
+):
+    service = make_service(
+        status=ServiceStatus.PUBLISHED,
+        contact_email="contact@email.com",
+        mobilisation_modes=["utiliser-lien-mobilisation", "telephoner"],
+    )
+    service.coach_orientation_modes.add(
+        CoachOrientationMode.objects.get(value="formulaire-dora")
+    )
+
+    response = api_client.get(f"/api/v2/services/{service.id}/")
+
+    assert response.status_code == 200
+    assert response.json()["modes_mobilisation"] == [
+        "telephoner",
+        "utiliser-lien-mobilisation",
+    ]
+
+
+def test_modes_mobilisation_deduplicates_stored_values(authenticated_user, api_client):
+    service = make_service(
+        status=ServiceStatus.PUBLISHED,
+        mobilisation_modes=["telephoner", "telephoner", "se-presenter"],
+    )
+
+    response = api_client.get(f"/api/v2/services/{service.id}/")
+
+    assert response.status_code == 200
+    assert response.json()["modes_mobilisation"] == ["se-presenter", "telephoner"]
+
+
+def test_modes_mobilisation_is_null_when_there_is_nothing_to_declare(
+    authenticated_user, api_client
+):
+    # Un tableau vide est refusé par le schéma data·inclusion
+    # (« Set should have at least 1 item ») : il faut `null`.
+    service = make_service(status=ServiceStatus.PUBLISHED, mobilisation_modes=[])
+
+    response = api_client.get(f"/api/v2/services/{service.id}/")
+
+    assert response.status_code == 200
+    assert response.json()["modes_mobilisation"] is None
+    assert response.json()["lien_mobilisation"] is None
+
+
+@pytest.mark.parametrize(
+    ("mobilisation_modes", "mobilisation_link", "dora_form", "contact_email"),
+    [
+        pytest.param([], None, False, "", id="nothing"),
+        pytest.param([], None, True, "contact@email.com", id="dora_form_only"),
+        pytest.param(
+            ["telephoner"], "https://exemple.fr/perso", False, "", id="custom_link"
+        ),
+        pytest.param(
+            ["utiliser-lien-mobilisation"],
+            "https://exemple.fr/perso",
+            False,
+            "",
+            id="custom_link_declared",
+        ),
+    ],
+)
+def test_mobilisation_payload_is_accepted_by_the_di_schema(
+    authenticated_user,
+    api_client,
+    mobilisation_modes,
+    mobilisation_link,
+    dora_form,
+    contact_email,
+):
+    # Le flux est consommé par data·inclusion : les deux champs doivent passer son
+    # schéma dans toutes les combinaisons produites par le sérialiseur.
+    service = make_service(
+        status=ServiceStatus.PUBLISHED,
+        description="Une description de service assez longue pour le schéma.",
+        mobilisation_modes=mobilisation_modes,
+        mobilisation_link=mobilisation_link,
+        contact_email=contact_email,
+    )
+    if dora_form:
+        service.coach_orientation_modes.add(
+            CoachOrientationMode.objects.get(value="formulaire-dora")
+        )
+
+    data = api_client.get(f"/api/v2/services/{service.id}/").json()
+
+    # L'instanciation EST la vérification : le schéma lève `ValidationError` si la paire
+    # (`modes_mobilisation`, `lien_mobilisation`) ne lui convient pas. Les autres champs
+    # ne sont là que pour former un service valide autour d'elle, et ne sont pas testés.
+    try:
+        DiService(
+            source="dora",
+            structure_id=data["structure_id"],
+            id=data["id"],
+            nom=data["nom"],
+            description=data["description"],
+            # Figée : le flux expose un horodatage, là où le schéma attend une date.
+            # Hors sujet ici, mais c'est une divergence réelle, non couverte.
+            date_maj=date(2026, 1, 1),
+            modes_mobilisation=data["modes_mobilisation"],
+            lien_mobilisation=data["lien_mobilisation"],
+        )
+    except ValidationError as exc:
+        pytest.fail(
+            f"payload refusé par le schéma data·inclusion :\n"
+            f"  modes_mobilisation = {data['modes_mobilisation']!r}\n"
+            f"  lien_mobilisation  = {data['lien_mobilisation']!r}\n{exc}"
+        )
+
+
+def test_services_list_does_not_query_per_service(authenticated_user, api_client):
+    # `lien_mobilisation` et `modes_mobilisation` dérivent du même calcul, qui interroge
+    # la « white-list » France Travail : il doit rester mémoïsé et préchargé.
+    def build(count):
+        for _ in range(count):
+            service = make_service(
+                status=ServiceStatus.PUBLISHED, contact_email="contact@email.com"
+            )
+            service.coach_orientation_modes.add(
+                CoachOrientationMode.objects.get(value="formulaire-dora")
+            )
+
+    def count_queries():
+        with CaptureQueriesContext(connection) as ctx:
+            response = api_client.get("/api/v2/services/")
+            assert response.status_code == 200
+        return len(ctx.captured_queries)
+
+    build(2)
+    with_two = count_queries()
+    build(4)
+    with_six = count_queries()
+
+    assert with_two == with_six

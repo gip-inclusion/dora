@@ -87,6 +87,7 @@ class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
                 "requirements",
                 "credentials",
                 "funding_labels",
+                "orientable_ft_services",
             )
             .order_by("pk")
         )
