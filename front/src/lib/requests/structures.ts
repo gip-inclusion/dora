@@ -24,8 +24,14 @@ export async function siretWasAlreadyClaimed(siret: string) {
 export async function getManagedStructures(
   searchText?: string
 ): Promise<ShortStructure[]> {
-  const searchParam = searchText ? `&search=${searchText}` : "";
-  const url = `${getApiURL()}/structures/?managed=1${searchParam}`;
+  const params = new URLSearchParams();
+  params.append("managed", "1");
+  if (searchText) {
+    params.append("search", searchText);
+  }
+  // Plafond de `DefaultPageNumberPagination.max_page_size` côté back
+  params.append("page_size", "1000");
+  const url = `${getApiURL()}/structures/?${params}`;
   try {
     const result = await fetchData<{ results: ShortStructure[] }>(url);
     if (!result.ok) {
