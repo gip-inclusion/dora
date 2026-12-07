@@ -18,6 +18,22 @@
     >
       (function (containerUrl) {
         if (!containerUrl) return;
+        // Ces paramètres portent un secret ou une adresse e-mail, et le
+        // conteneur transmet l'URL complète à Matomo (fragment compris, d'où
+        // l'inutilité de les y déplacer) : on ne le charge pas pour ces
+        // visites. Ils peuvent aussi être dans le `next` de la connexion.
+        // Le test n'a lieu qu'au premier chargement : il suppose que ces
+        // paramètres n'arrivent que par un chargement complet (liens
+        // d'e-mail, redirections serveur), jamais par une navigation côté
+        // client, que le conteneur suivrait sans ce filtre.
+        var params = new URLSearchParams(window.location.search);
+        var next = params.get("next") || "";
+        var nextParams = new URLSearchParams(next.split("?")[1]);
+        var sensitiveParams = ["token", "h", "auto_login", "login_hint"];
+        var hasSensitiveParam = sensitiveParams.some(function (name) {
+          return params.has(name) || nextParams.has(name);
+        });
+        if (hasSensitiveParam) return;
         var _mtm = (window._mtm = window._mtm || []);
         _mtm.push(["HeatmapSessionRecording::disable"]);
         _mtm.push({
