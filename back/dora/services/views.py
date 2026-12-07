@@ -242,9 +242,7 @@ class ServiceViewSet(
         # L'éditeur a pu être retiré de la structure depuis sa dernière modification
         if (
             last_editor
-            and last_editor.is_valid
-            and last_editor.is_active
-            and structure.is_member(last_editor)
+            and structure.active_membership.filter(user=last_editor).exists()
         ):
             recipients.add(last_editor.email)
 
@@ -255,9 +253,7 @@ class ServiceViewSet(
         can_edit = True
         if is_fallback:
             recipients = set(
-                structure.membership.filter(
-                    user__is_valid=True, user__is_active=True
-                ).values_list("user__email", flat=True)
+                structure.active_membership.values_list("user__email", flat=True)
             )
         if not recipients:
             can_edit = False

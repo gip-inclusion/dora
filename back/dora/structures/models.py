@@ -518,6 +518,10 @@ class Structure(ModerationMixin, models.Model):
         )
 
     @property
+    def active_membership(self):
+        return self.membership.filter(user__is_valid=True, user__is_active=True)
+
+    @property
     def admins(self):
         return [
             m.user
