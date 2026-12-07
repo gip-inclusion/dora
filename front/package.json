@@ -50,13 +50,13 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-svelte": "^3.24.1",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "hexoid": "^2.0.0",
     "husky": "^9.1.7",
     "js-cookie": "^3.0.8",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.6.3",
     "maplibre-gl": "^6.20.0",
-    "marked": "^18.3.0",
+    "marked": "^18.4.0",
     "opening_hours": "^3.16.0",
     "prettier": "^3.10.1",
     "prettier-plugin-svelte": "^4.2.0",
@@ -64,7 +64,7 @@
     "remixicon": "^4.9.1",
     "sanitize-html": "^2.18.2",
     "svelte": "^5.57.2",
-    "svelte-check": "^4.7.8",
+    "svelte-check": "^4.7.9",
     "svelte-portal": "^2.2.1",
     "svelte-remix": "^3.1.1",
     "sveltekit-rate-limiter": "^0.8.0",
@@ -95,6 +95,6 @@
     ]
   },
   "dependencies": {
-    "@sentry/sveltekit": "^11.20.0"
+    "@sentry/sveltekit": "^11.22.0"
   }
 }
