@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { isHttpError, isRedirect } from "@sveltejs/kit";
-import { load } from "../../routes/nexus/auto-login/+page.server";
+
+vi.mock("$app/env/private", () => ({ FRONT_PROXY_SECRET: "s3cret" }));
+
+// Import after mocks are set up
+const { load } = await import("../../routes/nexus/auto-login/+page.server");
 
 const PLATEFORME_URL =
   "https://plateforme.inclusion.gouv.fr/insertion/orientations/dora--1234/job-seeker/?mtm_campaign=DORA";
@@ -13,6 +17,7 @@ function callLoad(next: string | null, token: string | null = "un-token") {
   return load({
     cookies: { get: () => token ?? undefined },
     url,
+    getClientAddress: () => "203.0.113.9",
     // le wrapper Sentry a besoin de ces propriétés de l'événement
     request: new Request(url),
     route: { id: "/nexus/auto-login" },
@@ -52,6 +57,18 @@ describe("auto-connexion Nexus sortante", () => {
     expect(await capture(PLATEFORME_URL)).toEqual({
       location: `${PLATEFORME_URL}&auto_login=jwt`,
     });
+  });
+
+  test("transmet l’IP du visiteur à l’API", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+
+    await capture(PLATEFORME_URL);
+
+    const [, init] = vi.mocked(fetch).mock.calls[0];
+    const headers = new Headers(init?.headers as HeadersInit);
+    expect(headers.get("X-Dora-Client-Ip")).toBe("203.0.113.9");
+    expect(headers.get("X-Dora-Proxy-Secret")).toBe("s3cret");
+    expect(headers.get("Authorization")).toBe("Token un-token");
   });
 
   test("redirige quand même vers La plateforme si l’auto-connexion échoue", async () => {

@@ -9,7 +9,7 @@ vi.mock("#lib/env.ts", async (importOriginal) => ({
   ENVIRONMENT: "local",
 }));
 
-vi.mock("#lib/utils/nexus.ts", () => ({
+vi.mock("#lib/server/nexus.ts", () => ({
   handleInboundNexusAutoLogin: vi.fn(),
 }));
 
@@ -42,6 +42,7 @@ vi.mock("@sveltejs/kit/hooks", () => ({
 // Import after mocks are set up
 const { handle, handleError } = await import("../hooks.server");
 const Sentry = await import("@sentry/sveltekit");
+const { handleInboundNexusAutoLogin } = await import("#lib/server/nexus.ts");
 
 function makeEvent(path: string, clientAddress: string) {
   const url = new URL(`http://localhost${path}`);
@@ -78,6 +79,18 @@ describe("rate limiting du front", () => {
     );
 
     responses.forEach((response) => expect(response.status).toBe(200));
+  });
+});
+
+describe("auto-connexion Nexus", () => {
+  test("transmet l'IP du visiteur", async () => {
+    await callHandle("/?auto_login=jwt", "203.0.113.4");
+
+    expect(handleInboundNexusAutoLogin).toHaveBeenCalledWith(
+      expect.any(URL),
+      "203.0.113.4",
+      undefined
+    );
   });
 });
 

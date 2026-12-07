@@ -13,7 +13,7 @@ import { RetryAfterRateLimiter } from "sveltekit-rate-limiter/server";
 import { ENVIRONMENT, SENTRY_DSN } from "#lib/env.ts";
 import { SENTRY_DATA_COLLECTION } from "#lib/sentry.ts";
 import { UNEXPECTED_ERROR_MESSAGE } from "#lib/consts.ts";
-import { handleInboundNexusAutoLogin } from "#lib/utils/nexus.ts";
+import { handleInboundNexusAutoLogin } from "#lib/server/nexus.ts";
 import { isApiRequest, setClientIpHeaders } from "#lib/server/client-ip.ts";
 
 import { MAX_REQUESTS_PER_MINUTE } from "$app/env/private";
@@ -70,7 +70,11 @@ export const handle: Handle = sequence(
     }
 
     const token = event.cookies.get(TOKEN_KEY);
-    await handleInboundNexusAutoLogin(event.url, token);
+    await handleInboundNexusAutoLogin(
+      event.url,
+      event.getClientAddress(),
+      token
+    );
 
     const response = await resolve(event);
 
