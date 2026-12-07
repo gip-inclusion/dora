@@ -13,7 +13,7 @@ import { RetryAfterRateLimiter } from "sveltekit-rate-limiter/server";
 import { ENVIRONMENT, SENTRY_DSN } from "#lib/env.ts";
 import { SENTRY_DATA_COLLECTION } from "#lib/sentry.ts";
 import { UNEXPECTED_ERROR_MESSAGE } from "#lib/consts.ts";
-import { handleInboundNexusAutoLogin } from "#lib/utils/nexus.ts";
+import { handleInboundNexusAutoLogin } from "#lib/server/nexus.ts";
 import { isApiRequest, setClientIpHeaders } from "#lib/server/client-ip.ts";
 
 import { MAX_REQUESTS_PER_MINUTE } from "$app/env/private";

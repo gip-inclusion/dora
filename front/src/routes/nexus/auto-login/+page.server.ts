@@ -2,7 +2,7 @@ import { error, redirect } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 import { INCLUSION_PLATFORM_URL } from "#lib/env.ts";
 import { TOKEN_KEY } from "#lib/utils/auth.ts";
-import { fetchNexusAutoLoginUrl } from "#lib/utils/nexus.ts";
+import { fetchNexusAutoLoginUrl } from "#lib/server/nexus.ts";
 
 // Seule destination vers laquelle on accepte de rediriger sans auto-connexion.
 // Le contrôle est indispensable : sur ce chemin, l'URL demandée n'est jamais

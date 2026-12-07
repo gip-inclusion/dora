@@ -9,7 +9,7 @@ vi.mock("#lib/env.ts", async (importOriginal) => ({
   ENVIRONMENT: "local",
 }));
 
-vi.mock("#lib/utils/nexus.ts", () => ({
+vi.mock("#lib/server/nexus.ts", () => ({
   handleInboundNexusAutoLogin: vi.fn(),
 }));
 
@@ -42,7 +42,7 @@ vi.mock("@sveltejs/kit/hooks", () => ({
 // Import after mocks are set up
 const { handle, handleError } = await import("../hooks.server");
 const Sentry = await import("@sentry/sveltekit");
-const { handleInboundNexusAutoLogin } = await import("#lib/utils/nexus.ts");
+const { handleInboundNexusAutoLogin } = await import("#lib/server/nexus.ts");
 
 function makeEvent(path: string, clientAddress: string) {
   const url = new URL(`http://localhost${path}`);

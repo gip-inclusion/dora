@@ -8,7 +8,7 @@ vi.mock("#lib/env.ts", async (importOriginal) => ({
 vi.mock("$app/env/private", () => ({ FRONT_PROXY_SECRET: "s3cret" }));
 
 // Import after mocks are set up
-const { handleInboundNexusAutoLogin } = await import("#lib/utils/nexus.ts");
+const { handleInboundNexusAutoLogin } = await import("#lib/server/nexus.ts");
 
 describe("handleInboundNexusAutoLogin", () => {
   beforeEach(() => {
@@ -19,11 +19,14 @@ describe("handleInboundNexusAutoLogin", () => {
   });
 
   test("transmet l'IP du visiteur à l'auto-connexion", async () => {
-    await handleInboundNexusAutoLogin(
-      new URL("http://localhost/?auto_login=jwt"),
-      "203.0.113.9",
-      "tok"
-    );
+    // Après l'appel, le jeton est retiré de l'URL par une redirection
+    await expect(
+      handleInboundNexusAutoLogin(
+        new URL("http://localhost/?auto_login=jwt"),
+        "203.0.113.9",
+        "tok"
+      )
+    ).rejects.toMatchObject({ status: 302, location: "/" });
 
     const [url, init] = vi.mocked(fetch).mock.calls[0];
     expect(url).toBe("http://backend/nexus/auto-login-in/");

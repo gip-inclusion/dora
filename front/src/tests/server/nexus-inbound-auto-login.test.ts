@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { isRedirect } from "@sveltejs/kit";
-import { handleInboundNexusAutoLogin } from "#lib/utils/nexus.ts";
+import { handleInboundNexusAutoLogin } from "#lib/server/nexus.ts";
 
 async function capture(path: string) {
   try {
-    await handleInboundNexusAutoLogin(new URL(`https://dora.fr${path}`));
+    await handleInboundNexusAutoLogin(
+      new URL(`https://dora.fr${path}`),
+      "203.0.113.9"
+    );
   } catch (err) {
     if (isRedirect(err)) {
       return err.location;
