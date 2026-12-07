@@ -268,13 +268,13 @@ class ServiceViewSet(
         send_service_feedback_email(
             service.name,
             service.get_absolute_url(),
-            can_edit,
             list(recipients),
             d["notify_support"] or is_fallback,
             d["reasons"],
             request.user.get_full_name(),
             request.user.email,
             d["details"],
+            can_edit=can_edit,
         )
 
         return Response(status=201)
@@ -863,13 +863,13 @@ def post_di_service_feedback(request, di_id: str):
     send_service_feedback_email(
         service_name,
         service_url,
-        False,
         [contact_email] if contact_email else [],
         d["notify_support"],
         d["reasons"],
         request.user.get_full_name(),
         request.user.email,
         d["details"],
+        can_edit=False,
     )
 
     return Response(status=201)

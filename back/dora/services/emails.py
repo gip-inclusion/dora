@@ -12,13 +12,14 @@ from dora.services.models import Service
 def send_service_feedback_email(
     service_name,
     service_url,
-    can_edit,
     recipients,
     notify_support,
     reasons,
     name,
     email,
     details,
+    *,
+    can_edit,
 ):
     bcc = (
         [settings.SUPPORT_EMAIL] if notify_support and settings.SUPPORT_EMAIL else None
