@@ -158,6 +158,7 @@ filter:
     - public.django_admin_log
     - public.django_session
     - public.authtoken_token
+    - public.otp_*
 
     # Copies locales / tables temporaires.
     - public._*

@@ -40,6 +40,12 @@ PII_FIELD_FALSE_POSITIVES: set[str] = {
     "sirene_establishment.address2",
 }
 
+OTP_TABLES = (
+    "otp_totp_totpdevice",
+    "otp_static_staticdevice",
+    "otp_static_statictoken",
+)
+
 # Tables techniques autorisées dans `filter.except` même si absentes de
 # `connection.introspection.django_table_names()`.
 ALLOWED_EXTRA_EXCLUDED_TABLES = {"spatial_ref_sys"}
@@ -119,3 +125,8 @@ def test_datanymizer_referenced_tables_exist(datanymizer_config):
         "Entrées qui ne correspondent à aucune table connue (typo ?) :\n"
         + "\n".join(f"  - {entry}" for entry in bad)
     )
+
+
+@pytest.mark.parametrize("table", OTP_TABLES)
+def test_datanymizer_skips_otp_tables(datanymizer_config, table):
+    assert _is_excluded(table, datanymizer_config["filter"]["schema"]["except"])
