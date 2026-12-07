@@ -165,6 +165,44 @@ def test_query_reject(api_client, orientation):
     assert mail.outbox[3].to == [orientation.referent_email]
 
 
+@pytest.mark.parametrize("action", ["validate", "reject"])
+@pytest.mark.parametrize(
+    "status",
+    [
+        OrientationStatus.ACCEPTED,
+        OrientationStatus.REJECTED,
+        OrientationStatus.EXPIRED,
+    ],
+)
+def test_query_decision_refused_when_not_pending(api_client, action, status):
+    attachments = ["orientations/cv.pdf"]
+    orientation = make_orientation(status=status, beneficiary_attachments=attachments)
+    url = f"/orientations/{orientation.query_id}/{action}/?h={orientation.get_query_id_hash()}"
+
+    with patch.object(Orientation, "delete_attachments") as delete_attachments:
+        response = api_client.post(url, data={"message": "", "reasons": []})
+
+    assert response.status_code == 409
+    delete_attachments.assert_not_called()
+    orientation.refresh_from_db()
+    assert orientation.status == status
+    assert orientation.beneficiary_attachments == attachments
+    assert mail.outbox == []
+
+
+def test_query_decision_replay_refused(api_client, orientation):
+    url = f"/orientations/{orientation.query_id}/{{}}/?h={orientation.get_query_id_hash()}"
+    data = {"message": "", "beneficiary_message": "", "reasons": []}
+
+    assert api_client.post(url.format("validate"), data=data).status_code == 204
+    assert api_client.post(url.format("reject"), data=data).status_code == 409
+    assert api_client.post(url.format("validate"), data=data).status_code == 409
+
+    orientation.refresh_from_db()
+    assert orientation.status == OrientationStatus.ACCEPTED
+    assert len(mail.outbox) == 4
+
+
 def test_contact_beneficiary(api_client, orientation):
     url = f"/orientations/{orientation.query_id}/contact/beneficiary/"
     response = api_client.post(url, follow=True)

@@ -80,6 +80,12 @@ class OrientationPermission(permissions.BasePermission):
                 return False
 
 
+class OrientationAlreadyProcessed(APIException):
+    status_code = 409
+    default_detail = "Cette orientation a déjà fait l’objet d’une décision."
+    default_code = "orientation_already_processed"
+
+
 class OrientationViewSet(
     mixins.RetrieveModelMixin,
     viewsets.GenericViewSet,
@@ -90,6 +96,18 @@ class OrientationViewSet(
 
     def get_queryset(self):
         return Orientation.objects.select_related("emplois_orientation_data")
+
+    def _lock_pending_orientation(self, orientation: Orientation) -> Orientation:
+        # À appeler dans une transaction : le verrou sérialise deux décisions
+        # concurrentes, et seule une orientation en attente peut être décidée.
+        locked = (
+            Orientation.objects.select_for_update(of=("self",))
+            .select_related("emplois_orientation_data")
+            .get(pk=orientation.pk)
+        )
+        if locked.status != OrientationStatus.PENDING:
+            raise OrientationAlreadyProcessed()
+        return locked
 
     @action(
         detail=True,
@@ -115,14 +133,18 @@ class OrientationViewSet(
         except DjangoValidationError as error:
             raise ValidationError({"beneficiary_message": error.messages})
 
-        if orientation.service:
-            # L'objet service et les durées n'existent pas dans le cas des services DI
-            orientation.duration_weekly_hours = (
-                orientation.service.duration_weekly_hours
-            )
-            orientation.duration_weeks = orientation.service.duration_weeks
-            orientation.save(update_fields=["duration_weekly_hours", "duration_weeks"])
-        orientation.set_status(OrientationStatus.ACCEPTED, request.user)
+        with transaction.atomic():
+            orientation = self._lock_pending_orientation(orientation)
+            if orientation.service:
+                # L'objet service et les durées n'existent pas dans le cas des services DI
+                orientation.duration_weekly_hours = (
+                    orientation.service.duration_weekly_hours
+                )
+                orientation.duration_weeks = orientation.service.duration_weeks
+                orientation.save(
+                    update_fields=["duration_weekly_hours", "duration_weeks"]
+                )
+            orientation.set_status(OrientationStatus.ACCEPTED, request.user)
 
         send_orientation_accepted_emails(
             orientation, sanitized_prescriber_message, sanitized_beneficiary_message
@@ -145,6 +167,7 @@ class OrientationViewSet(
             raise ValidationError({"message": error.messages})
 
         with transaction.atomic():
+            orientation = self._lock_pending_orientation(orientation)
             orientation.delete_attachments()
             orientation.rejection_reasons.set(
                 RejectionReason.objects.filter(value__in=reasons)

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Modal from "#lib/components/hoc/modal.svelte";
   import Form from "#lib/components/forms/form.svelte";
+  import FormErrors from "#lib/components/forms/form-errors.svelte";
   import * as v from "#lib/validation/schema-utils.ts";
   import Button from "#lib/components/display/button.svelte";
   import TextareaField from "#lib/components/forms/fields/textarea-field.svelte";
@@ -50,8 +51,17 @@
     },
   };
 
-  function handleSubmit(validatedData) {
-    return acceptOrientation(orientation.queryId, queryHash, validatedData);
+  async function handleSubmit(validatedData) {
+    const response = await acceptOrientation(
+      orientation.queryId,
+      queryHash,
+      validatedData
+    );
+    if (response.status === 409) {
+      // Décision déjà prise ailleurs : on affiche le statut à jour
+      await onRefresh();
+    }
+    return response;
   }
 
   async function handleSuccess(_jsonResult) {
@@ -110,6 +120,8 @@
     />
   {:else}
     <div class="pr-s16">
+      <FormErrors />
+
       <Form
         bind:data={formData}
         schema={acceptOrientationSchema}
