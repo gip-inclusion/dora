@@ -91,6 +91,7 @@ def test_send_link_is_throttled_per_email(client, monkeypatch):
 
 
 LOGIN_STATE = "un-state"
+EXPIRED_LINK_URL = f"{settings.FRONTEND_URL}/auth/connexion?lien=expire"
 
 
 def authenticate_with_link(client, sesame_token, state=LOGIN_STATE):
@@ -101,11 +102,11 @@ def authenticate_with_link(client, sesame_token, state=LOGIN_STATE):
 
 
 def test_authenticate_with_link(client):
-    # Redirection vers l'accueil si le code fourni est invalide
+    # Redirection vers la page de connexion si le code fourni est invalide
     response = authenticate_with_link(client, "foo")
     assert response.status_code == 302, "Une redirection est attendue"
-    assert response.url == settings.FRONTEND_URL, (
-        "En cas d'échec, on doit rediriger vers l'accueil"
+    assert response.url == EXPIRED_LINK_URL, (
+        "En cas d'échec, on doit rediriger vers la page de connexion"
     )
 
     # Redirection vers l'identification du frontend si le code fourni est valide
@@ -127,7 +128,7 @@ def test_authenticate_with_link_without_state(client):
 
     # Refusé comme un lien expiré, sans consommer le sésame
     assert response.status_code == 302
-    assert response.url == settings.FRONTEND_URL
+    assert response.url == EXPIRED_LINK_URL
     assert sesame.utils.get_user(sesame_token) == user
 
 

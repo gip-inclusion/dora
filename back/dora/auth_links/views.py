@@ -103,6 +103,6 @@ def authenticate_with_link(request, sesame):
         },
     )
 
-    # le lien est invalide ou expiré :
-    # redirection vers l'accueil (à défaut d'une page d'erreur)
-    return HttpResponseRedirect(settings.FRONTEND_URL)
+    # le lien est invalide, expiré ou déjà utilisé : la page de connexion
+    # l'indique et propose d'en demander un nouveau
+    return HttpResponseRedirect(f"{settings.FRONTEND_URL}/auth/connexion?lien=expire")

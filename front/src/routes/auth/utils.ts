@@ -2,10 +2,11 @@ export function getNextPage(url: URL) {
   const next = url.searchParams.get("next");
   const basePath = next && next.startsWith("/") ? next : "/";
 
-  // Préserver les query params (sauf "next") dans l'url renvoyé
+  // Préserver les query params dans l'url renvoyé, sauf "next" et "lien"
+  // (signalement d'un lien de connexion expiré, propre à la page de connexion)
   const paramsToForward = new URLSearchParams();
   for (const [key, value] of url.searchParams) {
-    if (key !== "next") {
+    if (key !== "next" && key !== "lien") {
       paramsToForward.set(key, value);
     }
   }
