@@ -31,8 +31,8 @@
       cliquez sur le bouton ci-dessous.
     </p>
     <p>
-      Si vous n’avez pas fait cette demande, fermez cette page&#8239;: ce lien
-      vous connecterait peut-être au compte de quelqu’un d’autre.
+      Si vous n’avez pas demandé ce lien, ne cliquez pas sur le bouton et fermez
+      cette page&#8239;: il peut s’agir d’une tentative de fraude.
     </p>
     <form
       method="POST"
