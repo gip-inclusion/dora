@@ -36,7 +36,7 @@ jobs:
           # Tout l'historique pour git log/blame, le contenu des fichiers étant récupéré à la demande.
           fetch-depth: 0
           filter: blob:none
-      - uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+      - uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1.0.293
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }} # commentaires publiés par `github-actions[bot]`
@@ -76,7 +76,7 @@ jobs:
         run: git remote set-head origin "$BASE_REF"
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
-      - uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+      - uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1.0.293
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }} # commentaires publiés par `github-actions[bot]`
