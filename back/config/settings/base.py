@@ -450,7 +450,7 @@ OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 4 * 60 * 60
 
 # OIDC : pas de rafraîchissement silencieux au début d'une connexion ni à la
 # déconnexion : son retour passe par `oidc_logged_in`, qui émettrait un code
-# sans le `state` lié au navigateur (V13)
+# sans le `state` posé par le navigateur au début de la connexion
 OIDC_EXEMPT_URLS = [
     "oidc_login",
     "oidc_pre_logout",
