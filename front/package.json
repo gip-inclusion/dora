@@ -73,7 +73,7 @@
     "tslib": "^2.9.1",
     "turndown": "^7.2.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "wicg-inert": "^3.1.3",
     "write-excel-file": "^4.1.1"
@@ -95,6 +95,6 @@
     ]
   },
   "dependencies": {
-    "@sentry/sveltekit": "^11.22.0"
+    "@sentry/sveltekit": "^11.23.0"
   }
 }
