@@ -14,11 +14,17 @@ vi.mock("#lib/utils/logger.ts", () => ({
 
 // Import after mocks are set up
 const { GET } = await import("../../routes/auth/callback/+server");
+const { LOGIN_STATE_KEY } = await import("#lib/server/login-state.ts");
 
 function makeEvent() {
   return {
     url: new URL("http://localhost/auth/callback?code=abc"),
-    cookies: { set: vi.fn() },
+    cookies: {
+      get: (name: string) =>
+        name === LOGIN_STATE_KEY ? "un-state" : undefined,
+      set: vi.fn(),
+      delete: vi.fn(),
+    },
     getClientAddress: () => "203.0.113.9",
   };
 }

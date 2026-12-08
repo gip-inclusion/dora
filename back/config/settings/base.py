@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 
 import json
 import os
+import re
 from urllib.parse import urlparse
 
 from botocore.config import Config
@@ -446,6 +447,15 @@ OIDC_OP_LOGOUT_ENDPOINT = f"https://{PC_ISSUER}/session/end"
 
 # OIDC : intervalle de rafraichissement du token (4h)
 OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 4 * 60 * 60
+
+# OIDC : pas de rafraîchissement silencieux au début d'une connexion ni à la
+# déconnexion : son retour passe par `oidc_logged_in`, qui émettrait un code
+# sans le `state` posé par le navigateur au début de la connexion
+OIDC_EXEMPT_URLS = [
+    "oidc_login",
+    "oidc_pre_logout",
+    re.compile(r"^/auth/authenticate-with-link/"),
+]
 
 # OIDC : nécessaire pour la gestion de la fin de session coté ProConnect
 OIDC_STORE_ID_TOKEN = True

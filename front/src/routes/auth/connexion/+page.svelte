@@ -14,6 +14,9 @@
   import SendMagicLink from "./send-magic-link.svelte";
 
   const nextPage = getNextPage(page.url);
+  // Renvoyé ici par l’API quand le lien de connexion est invalide, expiré ou
+  // déjà utilisé
+  const expiredLink = page.url.searchParams.get("lien") === "expire";
 
   let displayModal = $state(false);
 
@@ -35,6 +38,28 @@
         <div>
           <h2 class="mb-s32 text-france-blue">Se connecter ou s’inscrire</h2>
           <hr class="mb-s32" />
+          {#if expiredLink}
+            <div
+              class="mb-s24 bg-error-light border-error p-s16 rounded-r-sm border-l-4"
+              role="alert"
+            >
+              <p class="mb-s0 text-error font-bold">
+                Ce lien de connexion n’est plus valide&#8239;: il a expiré ou a
+                déjà été utilisé.
+              </p>
+              <p class="legend mb-s0 text-gray-text">
+                Connectez-vous avec ProConnect ou
+                <button
+                  type="button"
+                  class="text-magenta-cta underline"
+                  aria-haspopup="dialog"
+                  onclick={handleOpenModal}
+                >
+                  demandez un nouveau lien
+                </button>.
+              </p>
+            </div>
+          {/if}
           <div
             class="mb-s24 bg-warning-light border-warning p-s16 rounded-r-sm border-l-4"
           >

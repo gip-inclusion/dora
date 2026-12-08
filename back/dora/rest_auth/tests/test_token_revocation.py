@@ -19,10 +19,11 @@ def magic_link_login(client, user):
     response = client.get(
         reverse(
             "authenticate_with_link", kwargs={"sesame": sesame.utils.get_token(user)}
-        )
+        ),
+        {"state": "un-state"},
     )
     code = parse_qs(urlparse(response.url).query)["code"][0]
-    return cache.get(f"auth_code:{code}")
+    return cache.get(f"auth_code:{code}")["token"]
 
 
 def test_magic_link_login_rotates_token(client, api_client):

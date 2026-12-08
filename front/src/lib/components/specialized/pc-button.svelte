@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
-  import { API_URL } from "#lib/env.ts";
   import logoPC from "#lib/assets/proconnect/bouton_proconnect.svg";
   import { PROCONNECT_MORE_INFO_URL, URL_HELP_SITE } from "#lib/consts.ts";
 
@@ -13,11 +12,16 @@
 
   let { nextPage, noHelpSection = false, pcHelpLink }: Props = $props();
 
-  const loginUrl = `${API_URL}/oidc/login/?next=${encodeURIComponent(nextPage)}`;
+  // Route serveur du front, qui lie la connexion au navigateur
+  const loginUrl = `/auth/login?next=${encodeURIComponent(nextPage)}`;
 </script>
 
 <div class="text-center">
-  <a class={[!noHelpSection && "mb-s24", "inline-block"]} href={loginUrl}>
+  <a
+    class={[!noHelpSection && "mb-s24", "inline-block"]}
+    href={loginUrl}
+    data-sveltekit-reload
+  >
     <img src={logoPC} alt="" class="max-w-none" />
   </a>
 

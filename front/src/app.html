@@ -18,6 +18,8 @@
     >
       (function (containerUrl) {
         if (!containerUrl) return;
+        // Le fragment de cette page porte le sésame du lien de connexion
+        if (window.location.pathname === "/auth/lien") return;
         // Ces paramètres portent un secret ou une adresse e-mail, et le
         // conteneur transmet l'URL complète à Matomo (fragment compris, d'où
         // l'inutilité de les y déplacer) : on ne le charge pas pour ces

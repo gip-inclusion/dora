@@ -1,3 +1,4 @@
+import hmac
 import logging
 
 from django.conf import settings
@@ -61,12 +62,22 @@ def token_exchange(request):
     if not cache.add(f"{cache_key}:claimed", "1", timeout=60):
         raise Http404
 
-    token_key = cache.get(cache_key)
-    if not token_key:
+    entry = cache.get(cache_key)
+    if not entry:
         raise Http404
 
     cache.delete(cache_key)
-    return Response({"token": token_key, "expires_in": settings.SESSION_COOKIE_AGE})
+
+    # Seul le navigateur qui a commencé la connexion connaît le `state`
+    state = request.data.get("state")
+    if not state or not isinstance(state, str):
+        raise Http404
+    if not hmac.compare_digest(entry["state"].encode(), state.encode()):
+        raise Http404
+
+    return Response(
+        {"token": entry["token"], "expires_in": settings.SESSION_COOKIE_AGE}
+    )
 
 
 @api_view(["POST"])

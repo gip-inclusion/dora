@@ -2,6 +2,7 @@ import logging
 from urllib.parse import urlparse
 
 from django.conf import settings
+from django.contrib.auth import logout
 from django.core.exceptions import SuspiciousOperation
 from django.http.response import HttpResponseRedirect
 from django.urls import reverse
@@ -26,6 +27,10 @@ from dora.rest_auth.tokens import revoke_token
 
 logger = logging.getLogger(__name__)
 
+# `state` posé en cookie par le front au début de la connexion, gardé en
+# session le temps du passage par ProConnect
+LOGIN_STATE_SESSION_KEY = "dora_login_state"
+
 
 def _sanitize_next_url(next_url: str) -> str | None:
     try:
@@ -42,6 +47,10 @@ def _sanitize_next_url(next_url: str) -> str | None:
 @api_view(["GET"])
 @permission_classes([permissions.AllowAny])
 def oidc_login(request):
+    # Une session encore ouverte côté API au nom d'un autre utilisateur serait
+    # vidée par `auth.login()` au retour de ProConnect, emportant le `state`
+    logout(request)
+    request.session[LOGIN_STATE_SESSION_KEY] = request.GET.get("state", "")
     # Simple redirection vers la page d'identification ProConnect (si pas identifié)
     return HttpResponseRedirect(
         redirect_to=reverse("oidc_authentication_init")
@@ -60,7 +69,9 @@ def oidc_logged_in(request):
     token = Token.objects.get(user_id=request.session["_auth_user_id"])
 
     # Échange sécurisé via un code à usage unique (évite que le token apparaisse dans l'URL)
-    code = generate_auth_code(token.key)
+    code = generate_auth_code(
+        token.key, request.session.pop(LOGIN_STATE_SESSION_KEY, "")
+    )
 
     redirect_uri = add_url_params(FRONTEND_CALLBACK_URL, {"code": code})
 

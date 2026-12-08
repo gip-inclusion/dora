@@ -2,6 +2,7 @@ import { redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "@sveltejs/kit";
 import { API_URL, CANONICAL_URL } from "#lib/env.ts";
 import { setClientIpHeaders } from "#lib/server/client-ip.ts";
+import { popLoginState } from "#lib/server/login-state.ts";
 import { TOKEN_KEY, AUTH_STATE_KEY } from "#lib/utils/auth.ts";
 import { log, logException } from "#lib/utils/logger.ts";
 import { getNextPage } from "../utils";
@@ -12,11 +13,21 @@ export const GET: RequestHandler = async ({
   getClientAddress,
 }) => {
   const code = url.searchParams.get("code");
+  const state = popLoginState(cookies);
 
   if (!code) {
     return new Response("Erreur d'authentification : paramètre code manquant", {
       status: 400,
     });
+  }
+
+  // Sans le cookie posé au début de la connexion, le code n'a pas été demandé
+  // par ce navigateur
+  if (!state) {
+    return new Response(
+      "Erreur d’authentification : la connexion n’a pas été commencée dans ce navigateur",
+      { status: 400 }
+    );
   }
 
   const tokenExchangeUrl = `${API_URL}/auth/token-exchange/`;
@@ -32,7 +43,7 @@ export const GET: RequestHandler = async ({
     response = await fetch(tokenExchangeUrl, {
       method: "POST",
       headers,
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({ code, state }),
     });
   } catch (err) {
     logException(err);
@@ -75,6 +86,7 @@ export const GET: RequestHandler = async ({
     maxAge: expiresIn,
   });
 
+  url.searchParams.delete("code");
   const next = getNextPage(url);
   return redirect(302, CANONICAL_URL + next, { external: [CANONICAL_URL] });
 };

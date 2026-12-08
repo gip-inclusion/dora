@@ -2,11 +2,13 @@ import uuid
 from urllib.parse import parse_qs, urlparse
 
 import pytest
+from django.conf import settings
 from django.core.cache import cache
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
 
 from dora.core.test_utils import make_user
+from dora.oidc.views import LOGIN_STATE_SESSION_KEY
 
 
 def test_oidc_logged_in_exchanges_code_and_handles_next(client):
@@ -28,9 +30,58 @@ def test_oidc_logged_in_exchanges_code_and_handles_next(client):
 
     assert "auth/callback" in response.url
     code = query_params["code"][0]
-    assert cache.get(f"auth_code:{code}") == token.key
+    # Sans passage par `oidc_login`, pas de `state` : le code ne peut être échangé
+    assert cache.get(f"auth_code:{code}") == {"token": token.key, "state": ""}
 
     assert query_params["next"][0] == next_url
+
+
+def test_oidc_login_state_is_bound_to_auth_code(client):
+    user = make_user()
+    token, _ = Token.objects.get_or_create(user=user)
+    state = "un-state"
+
+    response = client.get(reverse("oidc_login"), {"next": "/", "state": state})
+    assert response.status_code == 302
+
+    # Retour de ProConnect
+    session = client.session
+    session["_auth_user_id"] = str(user.id)
+    session.save()
+    response = client.get(reverse("oidc_logged_in"))
+
+    code = parse_qs(urlparse(response.url).query)["code"][0]
+    assert cache.get(f"auth_code:{code}") == {"token": token.key, "state": state}
+    assert LOGIN_STATE_SESSION_KEY not in client.session
+
+
+def test_oidc_login_clears_previous_api_session(client):
+    client.force_login(make_user())
+
+    client.get(reverse("oidc_login"), {"next": "/", "state": "un-state"})
+
+    # Le `state` ne doit pas être perdu au `auth.login()` d'un autre utilisateur
+    assert "_auth_user_id" not in client.session
+    assert client.session[LOGIN_STATE_SESSION_KEY] == "un-state"
+
+
+def test_oidc_login_is_not_hijacked_by_session_refresh(client):
+    # Session API ouverte par ProConnect, jeton d'identité à rafraîchir
+    client.force_login(make_user(), backend="dora.oidc.OIDCAuthenticationBackend")
+
+    response = client.get(reverse("oidc_login"), {"next": "/", "state": "un-state"})
+
+    assert response.url.startswith(reverse("oidc_authentication_init"))
+    assert client.session[LOGIN_STATE_SESSION_KEY] == "un-state"
+
+
+def test_oidc_pre_logout_is_not_hijacked_by_session_refresh(client):
+    # Session API ouverte par ProConnect, jeton d'identité à rafraîchir
+    client.force_login(make_user(), backend="dora.oidc.OIDCAuthenticationBackend")
+
+    response = client.get(reverse("oidc_pre_logout"))
+
+    assert not response.url.startswith(settings.OIDC_OP_AUTHORIZATION_ENDPOINT)
 
 
 @pytest.mark.parametrize(
