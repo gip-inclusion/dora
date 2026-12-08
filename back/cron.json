@@ -29,19 +29,7 @@
       "size": "S"
     },
     {
-      "command": "0 2 * * * tools/delete-old-closed-orientation-attachments.sh",
-      "size": "S"
-    },
-    {
-      "command": "0 6 * * * tools/anonymize-orientations.sh",
-      "size": "S"
-    },
-    {
-      "command": "30 6 * * * tools/delete-expired-invitations.sh",
-      "size": "S"
-    },
-    {
-      "command": "0 4 * * * tools/delete-orphaned-uploads.sh",
+      "command": "30 6 * * * tools/daily-cleanup.sh",
       "size": "S"
     }
   ]
