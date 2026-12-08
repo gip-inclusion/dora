@@ -4,9 +4,11 @@ import pytest
 from data_inclusion.schema.v1 import ReseauPorteur
 from django.core import mail
 from model_bakery import baker
-from rest_framework.test import APITestCase
+from rest_framework.request import Request
+from rest_framework.test import APIRequestFactory, APITestCase
 from unidecode import unidecode
 
+from dora.core.pagination import DefaultPageNumberPagination
 from dora.core.test_utils import (
     make_model,
     make_service,
@@ -61,13 +63,13 @@ class StructureTestCase(APITestCase):
     # Visibility
     def test_can_see_my_struct(self):
         response = self.client.get("/structures/")
-        structures_ids = [s["slug"] for s in response.data]
+        structures_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.my_struct.slug, structures_ids)
         self.assertIn(self.my_other_struct.slug, structures_ids)
 
     def test_can_see_others_struct(self):
         response = self.client.get("/structures/")
-        structures_ids = [s["slug"] for s in response.data]
+        structures_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.other_struct.slug, structures_ids)
 
     def test_cant_see_obsolete_struct(self):
@@ -79,7 +81,7 @@ class StructureTestCase(APITestCase):
         obsolete_struct = make_structure(is_obsolete=True)
         make_structure_member(user=self.me, structure=obsolete_struct, is_admin=True)
         response = self.client.get("/structures/")
-        structures_ids = [s["slug"] for s in response.data]
+        structures_ids = [s["slug"] for s in response.data["results"]]
         self.assertNotIn(obsolete_struct.slug, structures_ids)
 
     # Modification
@@ -288,7 +290,7 @@ class StructureTestCase(APITestCase):
     def test_superuser_can_sees_everything(self):
         self.client.force_authenticate(user=self.superuser)
         response = self.client.get("/structures/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.my_struct.slug, services_ids)
         self.assertIn(self.my_other_struct.slug, services_ids)
         self.assertIn(self.other_struct.slug, services_ids)
@@ -365,7 +367,7 @@ class StructureTestCase(APITestCase):
     # get_my_services
     def test_filter_my_services_only(self):
         response = self.client.get("/structures/?managed=1")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.my_struct.slug, services_ids)
         self.assertIn(self.my_other_struct.slug, services_ids)
         self.assertNotIn(self.other_struct.slug, services_ids)
@@ -379,7 +381,7 @@ class StructureSiteMapTestCase(APITestCase):
 
         response = self.client.get("/structures/?active=1")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 0)
+        self.assertEqual(len(response.data["results"]), 0)
 
     def test_structures_w_published_services_are_listed(self):
         st = make_structure(user=make_user())
@@ -388,7 +390,7 @@ class StructureSiteMapTestCase(APITestCase):
 
         response = self.client.get("/structures/?active=1")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 1)
+        self.assertEqual(len(response.data["results"]), 1)
 
 
 class StructureMemberTestCase(APITestCase):
@@ -1752,3 +1754,26 @@ def test_short_admin_names_restricted_to_members_and_pending_members(
 
     assert response.status_code == 200
     assert response.data["short_admin_names"] == expected_names
+
+
+@pytest.mark.parametrize("params", [{}, {"page_size": "abc"}])
+def test_structure_list_is_paginated_by_default(api_client, params):
+    page_size = DefaultPageNumberPagination.default_page_size
+    for _ in range(page_size + 1):
+        make_structure()
+
+    response = api_client.get("/structures/", params)
+
+    assert response.status_code == 200
+    assert response.data["count"] == page_size + 1
+    assert len(response.data["results"]) == page_size
+
+
+@pytest.mark.no_django_db
+def test_page_size_is_capped():
+    max_page_size = DefaultPageNumberPagination.max_page_size
+    request = Request(APIRequestFactory().get("/", {"page_size": max_page_size + 1}))
+
+    page_size = DefaultPageNumberPagination().get_page_size(request)
+
+    assert page_size == max_page_size

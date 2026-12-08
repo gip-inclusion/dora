@@ -145,33 +145,33 @@ class ServiceTestCase(APITestCase):
 
     def test_can_see_my_services(self):
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.my_service.slug, services_ids)
 
     def test_can_see_my_drafts(self):
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.my_draft_service.slug, services_ids)
         self.assertIn(self.my_latest_draft_service.slug, services_ids)
 
     def test_can_see_colleague_services(self):
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.colleague_service.slug, services_ids)
 
     def test_can_see_colleague_draft_services(self):
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.colleague_draft_service.slug, services_ids)
 
     def test_can_see_others_services(self):
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.other_service.slug, services_ids)
 
     def test_cant_see_others_drafts(self):
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertNotIn(self.other_draft_service, services_ids)
 
     def test_anonymous_user_cant_see_drafts(self):
@@ -389,7 +389,7 @@ class ServiceTestCase(APITestCase):
     def test_superuser_can_sees_everything(self):
         self.client.force_authenticate(user=self.superuser)
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.my_service.slug, services_ids)
         self.assertIn(self.my_draft_service.slug, services_ids)
         self.assertIn(self.other_service.slug, services_ids)
@@ -398,14 +398,14 @@ class ServiceTestCase(APITestCase):
     def test_manager_can_sees_everything_in_its_department(self):
         self.client.force_authenticate(user=self.manager)
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.service_31.slug, services_ids)
         self.assertIn(self.draft_31.slug, services_ids)
 
     def test_manager_can_sees_published_services_outside_its_department(self):
         self.client.force_authenticate(user=self.manager)
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(self.service_44.slug, services_ids)
         self.assertIn(self.my_service.slug, services_ids)
         self.assertIn(self.other_service.slug, services_ids)
@@ -413,7 +413,7 @@ class ServiceTestCase(APITestCase):
     def test_manager_cant_sees_drafts_outside_its_department(self):
         self.client.force_authenticate(user=self.manager)
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertNotIn(self.draft_44.slug, services_ids)
         self.assertNotIn(self.my_draft_service.slug, services_ids)
         self.assertNotIn(self.other_draft_service, services_ids)
@@ -2320,7 +2320,7 @@ class ServiceArchiveTestCase(APITestCase):
         service = make_service(structure=self.my_struct, status=ServiceStatus.ARCHIVED)
         self.client.force_authenticate(user=self.me)
         response = self.client.get("/services/")
-        services_ids = [s["slug"] for s in response.data]
+        services_ids = [s["slug"] for s in response.data["results"]]
         self.assertIn(service.slug, services_ids)
 
     def test_can_see_my_archived_services_in_structure(self):
