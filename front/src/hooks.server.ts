@@ -11,7 +11,10 @@ import * as Sentry from "@sentry/sveltekit";
 import { RetryAfterRateLimiter } from "sveltekit-rate-limiter/server";
 
 import { ENVIRONMENT, SENTRY_DSN } from "#lib/env.ts";
-import { SENTRY_DATA_COLLECTION } from "#lib/sentry.ts";
+import {
+  SENTRY_DATA_COLLECTION,
+  scrubSensitiveEventData,
+} from "#lib/sentry.ts";
 import { UNEXPECTED_ERROR_MESSAGE } from "#lib/consts.ts";
 import { handleInboundNexusAutoLogin } from "#lib/server/nexus.ts";
 import { isApiRequest, setClientIpHeaders } from "#lib/server/client-ip.ts";
@@ -30,6 +33,7 @@ if (ENVIRONMENT !== "local") {
     tracesSampleRate: 0,
     tracePropagationTargets: [],
     dataCollection: SENTRY_DATA_COLLECTION,
+    beforeSend: scrubSensitiveEventData,
   });
 }
 
