@@ -1,0 +1,13 @@
+{% extends "email-base.mjml" %}
+
+{% block cta %}
+  <mj-text>
+    <p><strong>{{ title }}</strong> pour {{ structure.name }}</p>
+  </mj-text>
+  {% for anomaly in anomalies %}
+    <mj-text>
+      <p>{{ anomaly.service.name }}</p>
+    </mj-text>
+    {% include "audit_content/anomaly-actions.mjml" with remove_label="Retirer" keep_label="Conserver" %}
+  {% endfor %}
+{% endblock %}

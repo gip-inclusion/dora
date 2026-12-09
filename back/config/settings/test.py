@@ -71,3 +71,6 @@ ASSERT_SNAPSHOT_QUERIES_EXTRA_PACKAGES_ALLOWLIST = []
 
 EMPLOIS_API_BASE_URL = "https://emplois.example.com"
 EMPLOIS_API_TOKEN = "token"
+
+# Jamais de clé réelle dans les tests : le client Anthropic y est toujours factice.
+ANTHROPIC_API_KEY = None

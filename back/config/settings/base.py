@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "dora.nexus",
     "dora.decoupage_administratif",
     "dora.emplois",
+    "dora.audit_content",
 ]
 
 MIDDLEWARE = [
@@ -737,3 +738,10 @@ except (TypeError, ValueError):
 # ---------------------------------------
 KEYWORD_SEARCH_PAGE_SIZE = int(os.getenv("KEYWORD_SEARCH_PAGE_SIZE", 50))
 KEYWORD_SEARCH_MAX_PAGES = int(os.getenv("KEYWORD_SEARCH_MAX_PAGES", 3))
+
+
+# Audit des contenus
+# ---------------------------------------
+# Clé de l'API Anthropic, utilisée par le contrôle `thematiques` de la commande
+# `audit`. Sans clé, le contrôle s'arrête dès qu'une extraction est nécessaire.
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")

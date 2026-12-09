@@ -1,0 +1,11 @@
+{% comment %}
+  Les deux boutons d’une anomalie, communs à tous les contrôles. Ils mènent à la page
+  de revue de l’anomalie, avec la réponse présélectionnée : le clic lui-même ne change rien.
+  `anomaly` porte `remove_url` et `keep_url` ; le contrôle fournit les libellés.
+{% endcomment %}
+<mj-text>
+  <a href="{{ anomaly.remove_url }}"
+     style="display: inline-block; margin: 0 8px 8px 0; padding: 8px 16px; border: 1px solid #5B12EB; border-radius: 4px; background-color: #5B12EB; color: white; text-decoration-line: none">{{ remove_label }}</a>
+  <a href="{{ anomaly.keep_url }}"
+     style="display: inline-block; margin: 0 8px 8px 0; padding: 8px 16px; border: 1px solid #5B12EB; border-radius: 4px; background-color: white; color: #5B12EB; text-decoration-line: none">{{ keep_label }}</a>
+</mj-text>

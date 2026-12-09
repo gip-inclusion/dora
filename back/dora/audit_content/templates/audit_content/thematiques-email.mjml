@@ -1,0 +1,56 @@
+{% extends "email-base.mjml" %}
+
+{% comment %}
+  E-mail du contrôle `thematiques`, envoyé à une structure pour lui signaler ses anomalies.
+  Commun à tous ses administrateurs : rien de personnel, ni prénom ni lien pré-rempli.
+  Contexte attendu :
+  - `structure` : la structure destinataire ;
+  - `services` : un élément par service, avec `service` et `anomalies` ;
+  - chaque élément de `anomalies` : `anomaly` (l’anomalie, avec ses liens de revue),
+    `category` (libellé de la thématique) et `subcategories` (libellés des besoins
+    portés dans cette thématique).
+{% endcomment %}
+
+{% block preview %}Certaines thématiques sélectionnées sur vos services sont à vérifier{% endblock %}
+
+{% block content %}
+  <p>
+    <strong>Bonjour,</strong>
+  </p>
+
+  <p>Afin d’aider les accompagnateurs à trouver plus facilement vos offres, nous analysons régulièrement la cohérence entre la description des services et les thématiques sélectionnées.</p>
+{% endblock %}
+
+{% block cta %}
+  <mj-text>
+    <p>En relisant les fiches des services de votre structure <strong>{{ structure.name }}</strong>, il nous semble que certaines thématiques actuellement sélectionnées sur ces fiches ne correspondent pas à leur description. Des thématiques bien ciblées permettent de mieux faire ressortir vos services dans les recherches. Qu’en pensez-vous&#8239;?</p>
+  </mj-text>
+  {% for entry in services %}
+    <mj-text>
+      <h2>{{ entry.service.name }}</h2>
+    </mj-text>
+    {% for item in entry.anomalies %}
+      <mj-text>
+        <p>Thématique actuellement sélectionnée sur cette fiche&#8239;: <strong>{{ item.category }}</strong>{% if item.subcategories %} (besoins&#8239;: {{ item.subcategories|join:", " }}){% endif %}</p>
+      </mj-text>
+      {% include "audit_content/anomaly-actions.mjml" with anomaly=item.anomaly remove_label="Elle ne correspond pas" keep_label="Elle correspond bien" %}
+    {% endfor %}
+  {% endfor %}
+  <mj-spacer height="24px"/>
+{% endblock %}
+
+{% block post_cta %}
+  <mj-text>
+    <p>Vous pouvez modifier vos informations à tout moment directement depuis votre espace DORA.</p>
+  </mj-text>
+{% endblock %}
+
+{% block signature %}
+  <mj-text>
+    Merci de votre contribution&#8239;!
+    <br/>
+    <strong>L’équipe DORA</strong>
+  </mj-text>
+{% endblock %}
+
+{% block did_you_know %}{% endblock %}
