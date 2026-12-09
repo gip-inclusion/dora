@@ -37,11 +37,19 @@
 
   async function handleDelete() {
     const confirmText = isMyself
-      ? "Quitter la structure ?"
-      : `Supprimer l’utilisateur ${member.user.fullName} ?`;
+      ? "Quitter la structure\u202f?"
+      : `Supprimer l’utilisateur ${member.user.fullName}\u202f?`;
 
     if (confirm(confirmText)) {
-      await deleteMember(member.id);
+      const result = await deleteMember(member.id);
+      if (!result.ok) {
+        // ex. : le dernier administrateur ne peut pas quitter la structure
+        alert(
+          result.error?.detail?.message ??
+            "La suppression a échoué, veuillez réessayer."
+        );
+        return;
+      }
       if (isMyself) {
         await refreshUserInfo();
         // Force la réactualisation de toute la structure

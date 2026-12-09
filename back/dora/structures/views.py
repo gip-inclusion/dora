@@ -114,6 +114,28 @@ class StructureMemberViewset(viewsets.ModelViewSet):
     serializer_class = StructureMemberSerializer
     permission_classes = [StructureMemberPermission]
 
+    def perform_destroy(self, instance):
+        # Le dernier administrateur ne peut pas quitter sa structure :
+        # le premier compte venu pourrait ensuite la revendiquer
+        with transaction.atomic():
+            # verrou sur la structure : évite que deux administrateurs partent
+            # en même temps en comptant chacun sur l'autre
+            structure = Structure.objects.select_for_update().get(
+                pk=instance.structure_id
+            )
+            if (
+                instance.user_id == self.request.user.id
+                and instance.is_admin
+                and not structure.active_membership.filter(is_admin=True)
+                .exclude(pk=instance.pk)
+                .exists()
+            ):
+                raise exceptions.PermissionDenied(
+                    "Vous êtes le dernier administrateur de cette structure\u202f: "
+                    "désignez un autre administrateur avant de la quitter."
+                )
+            instance.delete()
+
     def get_queryset(self):
         user = self.request.user
 

@@ -2,6 +2,7 @@
   import Button from "#lib/components/display/button.svelte";
   import Fieldset from "#lib/components/display/fieldset.svelte";
   import Form from "#lib/components/forms/form.svelte";
+  import FormErrors from "#lib/components/forms/form-errors.svelte";
   import Modal from "#lib/components/hoc/modal.svelte";
   import { getApiURL } from "#lib/utils/api.ts";
   import { modifyUserSchema } from "#lib/validation/schemas/dashboard.ts";
@@ -84,6 +85,8 @@
         choices={levelChoices}
       />
     </Fieldset>
+
+    <FormErrors />
 
     <div class="mt-s32 gap-s16 flex flex-row justify-end">
       <Button type="submit" label="Modifier" preventDefaultOnMouseDown />
