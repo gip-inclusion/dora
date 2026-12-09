@@ -182,6 +182,12 @@ class OIDCAuthenticationBackend(MozillaOIDCAuthenticationBackend):
                     "pcSub": sub,
                 },
             )
+            if user.is_staff:
+                # pas de reprise d'un compte d'administration sur la seule foi de l'e-mail :
+                # un autre membre du staff doit vider `sub_pc` dans l'admin pour autoriser le nouveau sub
+                raise SuspiciousOperation(
+                    "Changement de sub ProConnect refusé pour un compte staff"
+                )
             if user.email == email:
                 user.sub_pc = sub
             else:

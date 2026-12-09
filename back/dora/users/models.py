@@ -79,7 +79,12 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser):
     # null possible en base ... pour l'instant
-    sub_pc = models.UUIDField(verbose_name="Identifiant ProConnect", null=True)
+    sub_pc = models.UUIDField(
+        verbose_name="Identifiant ProConnect",
+        null=True,
+        blank=True,
+        help_text="Vider pour autoriser un nouvel identifiant ProConnect à la prochaine connexion (obligatoire pour un compte staff)",
+    )
 
     email = models.EmailField(
         verbose_name="email address",

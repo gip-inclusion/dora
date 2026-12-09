@@ -196,6 +196,7 @@ class UserAdmin(BaseUserAdmin):
                     "departments",
                     "is_active",
                     "is_valid",
+                    "sub_pc",
                 )
             },
         ),
