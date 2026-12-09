@@ -1,0 +1,12 @@
+{% extends "email-base.mjml" %}
+
+{% block cta %}
+  <mj-text>
+    <p><strong>{{ title }}</strong> pour {{ structure.name }}</p>
+  </mj-text>
+  {% for anomaly in anomalies %}
+    <mj-text>
+      <p>{{ anomaly.service.name }} — <a href="{{ anomaly.review_url }}">Voir</a></p>
+    </mj-text>
+  {% endfor %}
+{% endblock %}
