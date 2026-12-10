@@ -1835,6 +1835,19 @@ def test_staff_can_remove_last_admin(api_client):
     assert not structure.is_member(admin)
 
 
+def test_manager_can_remove_last_admin(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    membership = StructureMember.objects.get(user=admin, structure=structure)
+    manager = make_user(is_manager=True, departments=[structure.department])
+    api_client.force_authenticate(user=manager)
+
+    response = api_client.delete(f"/structure-members/{membership.pk}/")
+
+    assert response.status_code == 204
+    assert not structure.is_member(admin)
+
+
 @pytest.mark.parametrize(
     "other_admin_state", [{"is_active": False}, {"is_valid": False}]
 )
