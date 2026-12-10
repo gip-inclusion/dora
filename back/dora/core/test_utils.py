@@ -8,9 +8,12 @@ from model_bakery.random_gen import gen_email
 from dora.services.enums import ServiceStatus
 from dora.services.models import ServiceCategory, ServiceSubCategory
 from dora.services.utils import update_sync_checksum
+from dora.users.models import STAFF_EMAIL_DOMAIN
 
 
 def make_user(structure=None, is_valid=True, is_admin=False, **kwargs):
+    if kwargs.get("is_staff") and "email" not in kwargs:
+        kwargs["email"] = f"{get_random_string(12).lower()}@{STAFF_EMAIL_DOMAIN}"
     user = baker.make("users.User", is_valid=is_valid, **kwargs)
     if structure:
         make_structure_member(user, structure, is_admin=is_admin)
