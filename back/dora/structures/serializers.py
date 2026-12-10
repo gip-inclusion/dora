@@ -542,7 +542,11 @@ class StructureMemberSerializer(serializers.ModelSerializer):
         with transaction.atomic():
             if instance.is_admin and validated_data.get("is_admin") is False:
                 request_user = self.context["request"].user
-                if not request_user.is_staff:
+                # le staff et les gestionnaires peuvent retirer ce rôle au dernier
+                # administrateur, comme ils peuvent le retirer de la structure
+                if not (
+                    request_user.is_staff or instance.structure.is_manager(request_user)
+                ):
                     # verrou sur la structure : évite que deux rétrogradations
                     # simultanées comptent chacune l'autre administrateur
                     Structure.objects.select_for_update().get(pk=instance.structure_id)

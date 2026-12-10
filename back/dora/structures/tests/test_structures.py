@@ -1869,3 +1869,18 @@ def test_admin_can_demote_unavailable_admin(api_client):
 
     assert response.status_code == 200
     assert not structure.is_admin(inactive_admin)
+
+
+def test_manager_can_demote_last_admin(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    membership = StructureMember.objects.get(user=admin, structure=structure)
+    manager = make_user(is_manager=True, departments=[structure.department])
+    api_client.force_authenticate(user=manager)
+
+    response = api_client.patch(
+        f"/structure-members/{membership.pk}/", {"is_admin": False}
+    )
+
+    assert response.status_code == 200
+    assert not structure.is_admin(admin)
