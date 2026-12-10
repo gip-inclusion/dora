@@ -3,6 +3,7 @@
   import User2LineUserFaces from "svelte-remix/User2LineUserFaces.svelte";
   import Settings4LineSystem from "svelte-remix/Settings4LineSystem.svelte";
   import Forbid2LineSystem from "svelte-remix/Forbid2LineSystem.svelte";
+  import { toast } from "@zerodevx/svelte-toast";
 
   import { goto } from "$app/navigation";
   import Button from "#lib/components/display/button.svelte";
@@ -44,7 +45,7 @@
       const result = await deleteMember(member.id);
       if (!result.ok) {
         // ex. : le dernier administrateur ne peut pas quitter la structure
-        alert(
+        toast.push(
           result.error?.detail?.message ??
             "La suppression a échoué, veuillez réessayer."
         );
