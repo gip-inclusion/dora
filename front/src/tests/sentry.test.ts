@@ -41,6 +41,22 @@ describe("scrubSensitiveUrlParams", () => {
       "/cgu/validation?next=%2Fx%3Flogin_hint%3Da%2540b.fr&y=1",
       "/cgu/validation?next=%2Fx%3Flogin_hint%3D[Filtered]&y=1",
     ],
+    [
+      "/auth/connexion?login_hint=a%26b%40x.fr&y=1",
+      "/auth/connexion?login_hint=[Filtered]&y=1",
+    ],
+    [
+      "/cgu/validation?next=%2Fauth%2Fconnexion%3Fnext%3D%252Forientations%253Ftoken%253Dt%2526h%253Dsecret%2526x%253D1",
+      "/cgu/validation?next=%2Fauth%2Fconnexion%3Fnext%3D%252Forientations%253Ftoken%253D[Filtered]%2526h%253D[Filtered]%2526x%253D1",
+    ],
+    [
+      "/cgu/validation?next=%2Fo%3Flogin_hint%3Da%2526b%2540x.fr%26y%3D1",
+      "/cgu/validation?next=%2Fo%3Flogin_hint%3D[Filtered]%26y%3D1",
+    ],
+    [
+      "Failed to fetch /api/o/?h=secret (500)",
+      "Failed to fetch /api/o/?h=[Filtered] (500)",
+    ],
   ])("masque les paramètres sensibles : %s", (url, expected) => {
     expect(scrubSensitiveUrlParams(url)).toBe(expected);
   });
@@ -52,13 +68,23 @@ describe("scrubSensitiveUrlParams", () => {
 });
 
 describe("scrubSensitiveEventData", () => {
-  test("masque l’URL, la requête, le Referer et les breadcrumbs", () => {
+  test("masque les paramètres sensibles dans tout l’événement", () => {
+    const sdkProcessingMetadata = { normalizedRequest: {} };
     const event = {
       type: undefined,
+      message: "Erreur sur /a?auto_login=jwt",
+      exception: {
+        values: [
+          { type: "TypeError", value: "Failed to fetch /api/o/?h=secret" },
+        ],
+      },
       request: {
         url: "https://dora.fr/orientations?token=t&h=secret",
         query_string: "token=t&h=secret",
-        headers: { Referer: "https://dora.fr/x?login_hint=a%40b.fr" },
+        headers: {
+          Referer: "https://dora.fr/x?login_hint=a%40b.fr",
+          referer: "https://dora.fr/x?code=c",
+        },
       },
       breadcrumbs: [
         { category: "fetch", data: { url: "/api/o/?h=secret" } },
@@ -70,16 +96,28 @@ describe("scrubSensitiveEventData", () => {
           category: "navigation",
           data: { from: "/a?auto_login=jwt", to: "/b" },
         },
-        { category: "console", message: "?h=garde" },
+        { category: "console", message: '"/o?h=secret" chargée' },
       ],
+      contexts: { page: { href: "/o?token=t#fin" } },
+      sdkProcessingMetadata,
     } as ErrorEvent;
 
-    expect(scrubSensitiveEventData(event)).toEqual({
-      type: undefined,
+    const scrubbed = scrubSensitiveEventData(event);
+
+    expect(scrubbed).toEqual({
+      message: "Erreur sur /a?auto_login=[Filtered]",
+      exception: {
+        values: [
+          { type: "TypeError", value: "Failed to fetch /api/o/?h=[Filtered]" },
+        ],
+      },
       request: {
         url: "https://dora.fr/orientations?token=[Filtered]&h=[Filtered]",
         query_string: "token=[Filtered]&h=[Filtered]",
-        headers: { Referer: "https://dora.fr/x?login_hint=[Filtered]" },
+        headers: {
+          Referer: "https://dora.fr/x?login_hint=[Filtered]",
+          referer: "https://dora.fr/x?code=[Filtered]",
+        },
       },
       breadcrumbs: [
         { category: "fetch", data: { url: "/api/o/?h=[Filtered]" } },
@@ -91,8 +129,11 @@ describe("scrubSensitiveEventData", () => {
           category: "navigation",
           data: { from: "/a?auto_login=[Filtered]", to: "/b" },
         },
-        { category: "console", message: "?h=garde" },
+        { category: "console", message: '"/o?h=[Filtered]" chargée' },
       ],
+      contexts: { page: { href: "/o?token=[Filtered]#fin" } },
+      sdkProcessingMetadata,
     });
+    expect(scrubbed.sdkProcessingMetadata).toBe(sdkProcessingMetadata);
   });
 });

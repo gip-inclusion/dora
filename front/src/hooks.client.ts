@@ -16,7 +16,9 @@ import {
 setupFetchInterceptor();
 
 // Le fragment de cette page porte le sésame du lien de connexion, que Sentry
-// ne filtre pas (il ne masque que les segments `clé=valeur` du fragment)
+// ne filtre pas (il ne masque que les segments `clé=valeur` du fragment).
+// Si l’on quitte cette page par un lien interne, Sentry reste inactif jusqu’au
+// prochain rechargement : c’est assumé, le parcours normal recharge la page.
 if (ENVIRONMENT !== "local" && window.location.pathname !== "/auth/lien") {
   Sentry.init({
     dsn: SENTRY_DSN,
