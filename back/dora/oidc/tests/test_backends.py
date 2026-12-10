@@ -234,6 +234,34 @@ class TestUpdateUser:
         user.refresh_from_db()
         assert str(user.sub_pc) == new_sub
 
+    def test_different_sub_with_same_email_is_refused_for_staff(self, backend):
+        sub = uuid.uuid4()
+        user = make_user(sub_pc=sub, is_staff=True)
+
+        with pytest.raises(SuspiciousOperation):
+            backend.update_user(user, claims(sub=str(uuid.uuid4()), email=user.email))
+
+        user.refresh_from_db()
+        assert user.sub_pc == sub
+
+    def test_same_sub_is_accepted_for_staff(self, backend):
+        sub = uuid.uuid4()
+        user = make_user(sub_pc=sub, is_staff=True)
+
+        backend.update_user(user, claims(sub=str(sub), email=user.email))
+
+        user.refresh_from_db()
+        assert user.sub_pc == sub
+
+    def test_sub_is_stored_for_staff_without_sub(self, backend):
+        user = make_user(sub_pc=None, is_staff=True)
+        sub = str(uuid.uuid4())
+
+        backend.update_user(user, claims(sub=sub, email=user.email))
+
+        user.refresh_from_db()
+        assert str(user.sub_pc) == sub
+
     def test_different_sub_and_email_is_suspicious(self, backend):
         user = make_user(sub_pc=uuid.uuid4())
 
