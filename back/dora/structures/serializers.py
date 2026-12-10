@@ -548,11 +548,7 @@ class StructureMemberSerializer(serializers.ModelSerializer):
                     Structure.objects.select_for_update().get(pk=instance.structure_id)
                     # Only remove admin status if there's at least another one
                     # (actif et validé, comme pour quitter la structure)
-                    if (
-                        not instance.structure.active_membership.filter(is_admin=True)
-                        .exclude(pk=instance.pk)
-                        .exists()
-                    ):
+                    if not instance.structure.has_other_active_admin(instance):
                         raise exceptions.PermissionDenied(
                             "Il s’agit du dernier administrateur de cette "
                             "structure\u202f: désignez-en un autre avant de lui "

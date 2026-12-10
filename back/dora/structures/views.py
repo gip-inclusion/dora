@@ -126,9 +126,7 @@ class StructureMemberViewset(viewsets.ModelViewSet):
             if (
                 instance.user_id == self.request.user.id
                 and instance.is_admin
-                and not structure.active_membership.filter(is_admin=True)
-                .exclude(pk=instance.pk)
-                .exists()
+                and not structure.has_other_active_admin(instance)
             ):
                 raise exceptions.PermissionDenied(
                     "Vous êtes le dernier administrateur de cette structure\u202f: "
