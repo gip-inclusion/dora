@@ -3,6 +3,7 @@
   import User2LineUserFaces from "svelte-remix/User2LineUserFaces.svelte";
   import Settings4LineSystem from "svelte-remix/Settings4LineSystem.svelte";
   import Forbid2LineSystem from "svelte-remix/Forbid2LineSystem.svelte";
+  import { toast } from "@zerodevx/svelte-toast";
 
   import { goto } from "$app/navigation";
   import Button from "#lib/components/display/button.svelte";
@@ -37,11 +38,19 @@
 
   async function handleDelete() {
     const confirmText = isMyself
-      ? "Quitter la structure ?"
-      : `Supprimer l’utilisateur ${member.user.fullName} ?`;
+      ? "Quitter la structure\u202f?"
+      : `Supprimer l’utilisateur ${member.user.fullName}\u202f?`;
 
     if (confirm(confirmText)) {
-      await deleteMember(member.id);
+      const result = await deleteMember(member.id);
+      if (!result.ok) {
+        // ex. : le dernier administrateur ne peut pas quitter la structure
+        toast.push(
+          result.error?.detail?.message ??
+            "La suppression a échoué, veuillez réessayer."
+        );
+        return;
+      }
       if (isMyself) {
         await refreshUserInfo();
         // Force la réactualisation de toute la structure

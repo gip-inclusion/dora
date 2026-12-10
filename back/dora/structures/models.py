@@ -550,6 +550,11 @@ class Structure(ModerationMixin, models.Model):
             user__is_active=True,
         ).exists()
 
+    def has_other_active_admin(self, member: "StructureMember") -> bool:
+        return (
+            self.active_membership.filter(is_admin=True).exclude(pk=member.pk).exists()
+        )
+
     def num_admins(self):
         return self.membership.filter(
             is_admin=True, user__is_valid=True, user__is_active=True

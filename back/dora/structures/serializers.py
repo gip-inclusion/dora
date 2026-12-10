@@ -542,16 +542,22 @@ class StructureMemberSerializer(serializers.ModelSerializer):
         with transaction.atomic():
             if instance.is_admin and validated_data.get("is_admin") is False:
                 request_user = self.context["request"].user
-                if not request_user.is_staff:
+                # le staff et les gestionnaires peuvent retirer ce rôle au dernier
+                # administrateur, comme ils peuvent le retirer de la structure
+                if not (
+                    request_user.is_staff or instance.structure.is_manager(request_user)
+                ):
                     # verrou sur la structure : évite que deux rétrogradations
                     # simultanées comptent chacune l'autre administrateur
                     Structure.objects.select_for_update().get(pk=instance.structure_id)
                     # Only remove admin status if there's at least another one
-                    num_admins = StructureMember.objects.filter(
-                        structure=instance.structure, is_admin=True
-                    ).count()
-                    if num_admins == 1:
-                        raise exceptions.PermissionDenied
+                    # (actif et validé, comme pour quitter la structure)
+                    if not instance.structure.has_other_active_admin(instance):
+                        raise exceptions.PermissionDenied(
+                            "Il s’agit du dernier administrateur de cette "
+                            "structure\u202f: désignez-en un autre avant de lui "
+                            "retirer ce rôle."
+                        )
             for attr, value in validated_data.items():
                 if attr == "is_admin" and value is True:
                     instance.structure.admin_already_invited = True

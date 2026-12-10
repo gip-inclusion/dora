@@ -1777,3 +1777,123 @@ def test_page_size_is_capped():
     page_size = DefaultPageNumberPagination().get_page_size(request)
 
     assert page_size == max_page_size
+
+
+def _leave(api_client, user, structure):
+    api_client.force_authenticate(user=user)
+    membership = StructureMember.objects.get(user=user, structure=structure)
+    return api_client.delete(f"/structure-members/{membership.pk}/")
+
+
+def test_last_admin_cant_leave_structure(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+
+    response = _leave(api_client, admin, structure)
+
+    assert response.status_code == 403
+    assert "dernier administrateur" in response.data["detail"]["message"]
+    assert structure.is_admin(admin)
+
+
+@pytest.mark.parametrize(
+    "other_admin_state", [{"is_active": False}, {"is_valid": False}]
+)
+def test_admin_cant_leave_structure_if_other_admins_unavailable(
+    api_client, other_admin_state
+):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    make_user(structure=structure, is_admin=True, **other_admin_state)
+
+    response = _leave(api_client, admin, structure)
+
+    assert response.status_code == 403
+    assert structure.is_admin(admin)
+
+
+def test_admin_can_leave_structure_if_another_admin_remains(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    make_user(structure=structure, is_admin=True)
+
+    response = _leave(api_client, admin, structure)
+
+    assert response.status_code == 204
+    assert not structure.is_member(admin)
+
+
+def test_staff_can_remove_last_admin(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    membership = StructureMember.objects.get(user=admin, structure=structure)
+    api_client.force_authenticate(user=make_user(is_staff=True))
+
+    response = api_client.delete(f"/structure-members/{membership.pk}/")
+
+    assert response.status_code == 204
+    assert not structure.is_member(admin)
+
+
+def test_manager_can_remove_last_admin(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    membership = StructureMember.objects.get(user=admin, structure=structure)
+    manager = make_user(is_manager=True, departments=[structure.department])
+    api_client.force_authenticate(user=manager)
+
+    response = api_client.delete(f"/structure-members/{membership.pk}/")
+
+    assert response.status_code == 204
+    assert not structure.is_member(admin)
+
+
+@pytest.mark.parametrize(
+    "other_admin_state", [{"is_active": False}, {"is_valid": False}]
+)
+def test_admin_cant_demote_self_if_other_admins_unavailable(
+    api_client, other_admin_state
+):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    make_user(structure=structure, is_admin=True, **other_admin_state)
+    membership = StructureMember.objects.get(user=admin, structure=structure)
+    api_client.force_authenticate(user=admin)
+
+    response = api_client.patch(
+        f"/structure-members/{membership.pk}/", {"is_admin": False}
+    )
+
+    assert response.status_code == 403
+    assert "dernier administrateur" in response.data["detail"]["message"]
+    assert structure.is_admin(admin)
+
+
+def test_admin_can_demote_unavailable_admin(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    inactive_admin = make_user(structure=structure, is_admin=True, is_active=False)
+    membership = StructureMember.objects.get(user=inactive_admin, structure=structure)
+    api_client.force_authenticate(user=admin)
+
+    response = api_client.patch(
+        f"/structure-members/{membership.pk}/", {"is_admin": False}
+    )
+
+    assert response.status_code == 200
+    assert not structure.is_admin(inactive_admin)
+
+
+def test_manager_can_demote_last_admin(api_client):
+    structure = make_structure()
+    admin = make_user(structure=structure, is_admin=True)
+    membership = StructureMember.objects.get(user=admin, structure=structure)
+    manager = make_user(is_manager=True, departments=[structure.department])
+    api_client.force_authenticate(user=manager)
+
+    response = api_client.patch(
+        f"/structure-members/{membership.pk}/", {"is_admin": False}
+    )
+
+    assert response.status_code == 200
+    assert not structure.is_admin(admin)

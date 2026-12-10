@@ -130,7 +130,11 @@ export async function deleteMember(uuid) {
     },
   });
 
-  const result = {
+  const result: {
+    ok: boolean;
+    status: number;
+    error?: { detail?: { message?: string } };
+  } = {
     ok: res.ok,
     status: res.status,
   };
