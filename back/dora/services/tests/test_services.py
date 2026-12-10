@@ -76,7 +76,7 @@ class ServiceTestCase(APITestCase):
     def setUp(self):
         self.me = baker.make("users.User", is_valid=True)
         self.unaccepted_user = baker.make("users.User", is_valid=True)
-        self.superuser = baker.make("users.User", is_staff=True, is_valid=True)
+        self.superuser = make_user(is_staff=True)
         self.my_struct = make_structure(self.me)
 
         self.my_service = make_service(
@@ -2231,7 +2231,7 @@ class ServiceSyncTestCase(APITestCase):
 class ServiceArchiveTestCase(APITestCase):
     def setUp(self):
         self.me = baker.make("users.User", is_valid=True)
-        self.superuser = baker.make("users.User", is_staff=True, is_valid=True)
+        self.superuser = make_user(is_staff=True)
         self.my_struct = make_structure(self.me)
 
         self.di_client = FakeDataInclusionClient()

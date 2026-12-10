@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from model_bakery import baker
 
-from dora.core.test_utils import make_model, make_service, make_structure
+from dora.core.test_utils import make_model, make_service, make_structure, make_user
 from dora.core.uploads import structure_document_prefix
 from dora.services.enums import ServiceStatus
 from dora.services.models import (
@@ -24,7 +24,7 @@ DUMMY_SERVICE = {"name": "Mon service"}
 
 
 def test_superuser_can_create_model_from_others_service(api_client):
-    user = baker.make("users.User", is_valid=True, is_staff=True)
+    user = make_user(is_staff=True)
     struct = make_structure()
     service = make_service(status=ServiceStatus.PUBLISHED)
     api_client.force_authenticate(user=user)
