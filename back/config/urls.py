@@ -13,6 +13,7 @@ import dora.stats.views
 import dora.structures.views
 import dora.support.views
 import dora.users.views
+from dora.audit_content.urls import audit_content_patterns
 from dora.auth_links.urls import auth_links_patterns
 from dora.nexus.urls import nexus_patterns
 from dora.oidc.urls import oidc_patterns
@@ -138,6 +139,8 @@ urlpatterns = [
     # "magic links"
     *auth_links_patterns,
     *nexus_patterns,
+    # revue des anomalies de l'audit des contenus
+    *audit_content_patterns,
 ]
 
 if settings.PROFILE:
