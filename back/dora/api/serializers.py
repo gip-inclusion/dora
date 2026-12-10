@@ -1,4 +1,5 @@
 # from django.core.files.storage import default_storage
+from data_inclusion.schema.v1 import ModeMobilisation
 from data_inclusion.schema.v1.publics import Public as DiPublic
 from rest_framework import serializers
 
@@ -7,6 +8,8 @@ from dora.services.models import (
 )
 from dora.services.utils import normalize_publics
 from dora.structures.models import Structure
+
+MOBILISATION_LINK_MODE = ModeMobilisation.UTILISER_LIEN_MOBILISATION.value
 
 ############
 # V2
@@ -201,10 +204,10 @@ class ServiceSerializer(serializers.ModelSerializer):
     modes_orientation_accompagnateur_autres = serializers.SerializerMethodField()
     modes_orientation_beneficiaire = serializers.SerializerMethodField()
     modes_orientation_beneficiaire_autres = serializers.SerializerMethodField()
-    modes_mobilisation = serializers.ReadOnlyField(source="mobilisation_modes")
+    modes_mobilisation = serializers.SerializerMethodField()
     mobilisable_par = serializers.ReadOnlyField(source="mobilisable_by")
     mobilisation_precisions = serializers.ReadOnlyField(source="mobilisation_details")
-    lien_mobilisation = serializers.ReadOnlyField(source="mobilisation_link")
+    lien_mobilisation = serializers.SerializerMethodField()
     zone_eligibilite = serializers.SerializerMethodField()
     conditions_acces = serializers.ReadOnlyField()
     temps_passe_duree_hebdomadaire = serializers.SerializerMethodField()
@@ -340,7 +343,7 @@ class ServiceSerializer(serializers.ModelSerializer):
             return obj.coach_orientation_modes_external_form_link
         elif "completer-le-formulaire-dadhesion" in beneficiaries_access_mode_values:
             return obj.beneficiaries_access_modes_external_form_link
-        elif "formulaire-dora" in coach_orientation_mode_values:
+        elif obj.is_dora_form_activated():
             return obj.get_dora_form_url()
         return obj.online_form if obj.online_form else None
 
@@ -456,3 +459,27 @@ class ServiceSerializer(serializers.ModelSerializer):
         if obj.zone_eligibilite == []:
             return ["france"]
         return obj.zone_eligibilite
+
+    def get_modes_mobilisation(self, obj):
+        mobilisation_modes = set(obj.mobilisation_modes or [])
+
+        if self._lien_mobilisation(obj):
+            mobilisation_modes.add(MOBILISATION_LINK_MODE)
+
+        return sorted(mobilisation_modes) or None
+
+    def get_lien_mobilisation(self, obj):
+        return self._lien_mobilisation(obj)
+
+    def _lien_mobilisation(self, obj):
+        if not hasattr(obj, "_cached_lien_mobilisation"):
+            if (
+                obj.is_orientable()
+                and obj.is_dora_form_activated()
+                and not obj.mobilisation_link
+            ):
+                obj._cached_lien_mobilisation = obj.get_emplois_form_url()
+            else:
+                obj._cached_lien_mobilisation = obj.mobilisation_link
+
+        return obj._cached_lien_mobilisation

@@ -37,7 +37,7 @@ from dora.decoupage_administratif.utils import (
 )
 from dora.structures.models import Structure
 
-from .enums import ServiceStatus
+from .enums import DORA_FORM, ServiceStatus
 
 logger = logging.getLogger(__name__)
 
@@ -735,6 +735,16 @@ class Service(models.Model):
 
     def get_dora_form_url(self):
         return f"{self.get_frontend_url()}/orienter"
+
+    def get_emplois_form_url(self):
+        return f"{settings.EMPLOIS_FRONTEND_URL}/insertion/orientations/dora--{self.id}/start"
+
+    def is_dora_form_activated(self):
+        coach_orientation_mode_values = set(
+            m.value for m in self.coach_orientation_modes.all()
+        )
+
+        return DORA_FORM in coach_orientation_mode_values
 
     def get_admin_url(self):
         admin_path = reverse("admin:services_service_change", args=[self.id])
