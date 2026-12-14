@@ -1,12 +1,12 @@
 # Politique de confidentialité de DORA
 
-Version au 9 novembre 2026
+Version au 14 décembre 2026
 
 ## Qui est responsable de DORA ?
 
 DORA est développé au sein du GIP Plateforme de l’inclusion. DORA est une plateforme numérique alimentée par les offreurs de solutions d’insertion locales, nationales et numériques.
 
-Le responsable de l’utilisation des données est le GIP Plateforme de l’inclusion, représenté par monsieur Jean VETTRAINO, en sa qualité de directeur du GIP Plateforme de l’inclusion. Spécifiquement s’agissant de la fiche d’orientation une responsabilité conjointe entre l’organisme proposant un service et le GIP Plateforme de l’inclusion est mis en oeuvre.
+Le responsable de l’utilisation des données est le GIP Plateforme de l’inclusion, représenté par monsieur Jean VETTRAINO, en sa qualité de directeur du GIP Plateforme de l’inclusion. Spécifiquement s’agissant de la fiche d’orientation une responsabilité conjointe entre l’organisme proposant un service et le GIP Plateforme de l’inclusion est mise en œuvre.
 
 ## Pourquoi manipulons-nous ces données ?
 
@@ -63,8 +63,9 @@ Pour les exercer, contactez-nous à : [rgpd@inclusion.gouv.fr](mailto:rgpd@inclu
 Par voie postale :
 
 GIP Plateforme de l’inclusion
-6 Boulevard Saint-Denis
-75010 Paris
+127 rue de Grenelle
+75007 Paris
+France
 
 Puisque ce sont des droits personnels, nous ne traiterons votre demande que si nous sommes en mesure de vous identifier. Dans le cas où nous ne parvenons pas à vous identifier, nous pouvons être amenés à vous demander une preuve de votre identité.
 
@@ -101,16 +102,15 @@ Nous mettons en place plusieurs mesures pour sécuriser les données :
 
 Certaines des données sont envoyées à d’autres acteurs, appelés "sous-traitants de données", pour qu’ils nous aident à les manipuler. Nous nous assurons qu’ils respectent strictement le RGPD et qu’ils apportent des garanties suffisantes en matière de sécurité.
 
-| **Partenaire**       | **Pays destinataire** | **Traitement réalisé**                                       | **Garanties**                                                                                                                                                                                                  |
-| -------------------- | --------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Scalingo**         | France                | Hébergement                                                  | [https://scalingo.com/fr/contrat-gestion-traitements-donnees-personnelles](https://scalingo.com/fr/contrat-gestion-traitements-donnees-personnelles)                                                           |
-| **Crisp**            | Union européenne      | Outil de chat                                                | [https://crisp.chat/en/privacy/​](https://crisp.chat/en/privacy/)                                                                                                                                              |
-| **Data Inclusion**   | France                | API/Open Data                                                | [https://www.data.inclusion.beta.gouv.fr/juridique-et-rgpd/politique-de-confidentialite-data-inclusion](https://www.data.inclusion.beta.gouv.fr/juridique-et-rgpd/politique-de-confidentialite-data-inclusion) |
-| **Tally**            | Belgique              | Outil de sondage et de recueil des informations des testeurs | https://tally.so/help/privacy-policy                                                                                                                                                                           |
-| **France Transfert** | France                | Outil de transfert de documents                              | [https://francetransfert.numerique.gouv.fr/cgu](https://francetransfert.numerique.gouv.fr/cgu)                                                                                                                 |
-| **Livestorm**        | Ireland et Etats-Unis | Outil de visioconférence et webinar                          | [https://livestorm.imgix.net/1127/1675174056-privacy-policy-fr.pdf](https://livestorm.imgix.net/1127/1675174056-privacy-policy-fr.pdf)                                                                         |
-| **Brevo**            | UE et non-UE          | Outil de messagerie electronique                             | [https://www.brevo.com/fr/legal/privacypolicy/](https://www.brevo.com/fr/legal/privacypolicy/)                                                                                                                 |
-| **Clever Cloud SAS** | France                | Stockage de fichiers                                         | [https://www.clever-cloud.com/general-terms-and-conditions/clever-cloud-data-processing-agreement/](https://www.clever-cloud.com/general-terms-and-conditions/clever-cloud-data-processing-agreement/)         |
+- Scalingo (hébergement : https://scalingo.com/fr/contrat-gestion-traitements-donnees-personnelles) ;
+- Crisp (chatbot / support : https://crisp.chat/en/privacy/​) ;
+- Tally (outil de formulaire : https://tally.so/help/privacy-policy) ;
+- Brevo (outil de messagerie : https://www.brevo.com/fr/legal/termsofuse/#accord-sur-le-traitement-des-donnees-a-caractere-personnel-dpa) ;
+- Clever Cloud (stockage des fichiers : https://www.clever-cloud.com/general-terms-and-conditions/clever-cloud-data-processing-agreement/) ;
+- Sentry (gestion des erreurs : https://sentry.io/legal/dpa/) ;
+- Datadog (gestion des logs : https://www.datadoghq.com/legal/data-processing-addendum/) ;
+- Notion (base documentaire : https://app.notion.com/p/Data-Processing-Addendum-361b540101274b1fa7e16b90402b0d99?__dm_a=1) ;
+- Slack (outil de discussion : https://slack.com/intl/fr-fr/terms-of-service/data-processing).
 
 ## Cookies
 
@@ -124,5 +124,5 @@ DORA utilise aussi “l’inbound parsing” de Brevo pour stocker le fait qu’
 
 Pour aller plus loin, vous pouvez consulter les ﬁches proposées par la Commission Nationale de l’Informatique et des Libertés (CNIL) :
 
-- [Cookies & traceurs : que dit la loi ?](https://www.cnil.fr/fr/cookies-traceurs-que-dit-la-loi)
-- [Cookies : les outils pour les maîtriser](https://www.cnil.fr/fr/cookies-les-outils-pour-les-maitriser)
+- [Cookies & traceurs : que dit la loi ?](https://www.cnil.fr/fr/cookies-traceurs-que-dit-la-loi)
+- [Cookies : les outils pour les maîtriser](https://www.cnil.fr/fr/cookies-les-outils-pour-les-maitriser)
