@@ -116,7 +116,7 @@ Certaines des données sont envoyées à d’autres acteurs, appelés "sous-trai
 
 Un cookie est un fichier déposé sur votre terminal lors de la visite d’un site. Il a pour but de collecter des informations relatives à votre navigation et de vous adresser des services adaptés à votre terminal (ordinateur, mobile ou tablette).
 
-DORA utilise des cookies qui ne sont déposés que si vous les acceptez via le bandeau dédié. DORA utilise également la solution de mesure d’audience Matomo en l’ayant configuré en mode « exempté », conformément aux recommandations de la CNIL. Elle ne nécessite donc pas le consentement des personnes concernées.
+DORA utilise des cookies qui ne sont déposés que si vous les acceptez via le bandeau dédié. DORA utilise également la solution de mesure d’audience [Matomo](https://matomo.org/) en l’ayant configuré en mode « exempté », conformément aux recommandations de la [CNIL](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience). Elle ne nécessite donc pas le consentement des personnes concernées.
 
 Vous pouvez à tout moment revenir sur votre choix en cliquant sur le bouton “Gestion des cookies” en bas de page.
 
