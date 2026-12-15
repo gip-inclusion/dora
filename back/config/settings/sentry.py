@@ -5,7 +5,10 @@ import os
 
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
-from sentry_sdk.integrations.logging import LoggingIntegration, ignore_logger
+from sentry_sdk.integrations.logging import (
+    LoggingIntegration,
+    ignore_logger_for_events,
+)
 from sentry_sdk.integrations.redis import RedisIntegration
 
 
@@ -31,8 +34,9 @@ def strip_sentry_sensitive_data(event, hint):
 
 
 sentry_logging = LoggingIntegration(
-    level=logging.INFO,  # Capture info and above as breadcrumbs.
+    breadcrumb_level=logging.INFO,  # Capture info and above as breadcrumbs.
     event_level=logging.WARNING,  # Send warnings as events.
+    level=None,  # Pas de Sentry Logs : les logs partent déjà vers Datadog.
 )
 
 
@@ -72,5 +76,5 @@ def sentry_init():
         # only ever works here (without access to `request.user`)
         # and is silently ignored when used in `context_processors.py` to get access to `request.user`.
     )
-    ignore_logger("django.security.DisallowedHost")
-    ignore_logger("django_datadog_logger.middleware.request_log")
+    ignore_logger_for_events("django.security.DisallowedHost")
+    ignore_logger_for_events("django_datadog_logger.middleware.request_log")
