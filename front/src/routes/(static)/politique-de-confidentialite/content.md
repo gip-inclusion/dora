@@ -1,6 +1,6 @@
 # Politique de confidentialité de DORA
 
-Version au 14 décembre 2026
+Version au 15 décembre 2026
 
 ## Qui est responsable de DORA ?
 
