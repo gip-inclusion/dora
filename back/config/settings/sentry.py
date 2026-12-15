@@ -11,26 +11,24 @@ from sentry_sdk.integrations.logging import (
 )
 from sentry_sdk.integrations.redis import RedisIntegration
 
+# Depuis sentry-sdk 3, `send_default_pii` est remplacé par `data_collection`,
+# qui collecte tout par défaut (utilisateur et IP, cookies, corps de requêtes,
+# paramètres SQL, variables locales…). Aucune donnée personnelle ne doit partir
+# vers Sentry, pas même l’identifiant de l’utilisateur ; seuls quelques
+# identifiants opaques passés aux logs restent (`sub` ProConnect…).
+# cf. https://docs.sentry.io/platforms/python/migration/2.x-to-3.x/
+PII_HEADER_DENYLIST = ["forwarded", "-ip", "remote-", "via", "-user"]
 
-def strip_sentry_sensitive_data(event, hint):
-    """
-    Be very cautious about not raising any exception in this method,
-    because when this happens, the initial 500 error
-    never reaches the sentry servers... and it could take
-    months before we realize a real error was silenced.
-    Also, you cannot use the debugger here.
-    """
-    if "user" in event:
-        # Unfortunately this does not work for the IP address
-        # which keeps appearing. ¯\_(ツ)_/¯
-        keys_to_delete_if_present = ["email", "username", "ip_address"]
-        for key in keys_to_delete_if_present:
-            if key in event["user"]:
-                del event["user"][key]
-        # Identify clearly users who have not logged in.
-        if "id" not in event["user"]:
-            event["user"]["id"] = "anonymous"
-    return event
+SENTRY_DATA_COLLECTION = {
+    "user_info": False,
+    "cookies": {"mode": "off"},
+    "http_headers": {"request": {"mode": "denylist", "terms": PII_HEADER_DENYLIST}},
+    "http_bodies": [],
+    "database_query_data": False,
+    # Valeurs des variables locales (e-mails, bénéficiaires, objets `User`…) ;
+    # le code source autour de chaque ligne reste envoyé.
+    "stack_frame_variables": False,
+}
 
 
 sentry_logging = LoggingIntegration(
@@ -64,17 +62,7 @@ def sentry_init():
         # of transactions for performance monitoring.
         # We recommend adjusting this value in production.
         traces_sample_rate=traces_sample_rate,
-        # Associate users (ID+email+username+IP) to errors.
-        # https://docs.sentry.io/platforms/python/django/
-        send_default_pii=True,
-        # Filter out sensitive email and username.
-        # Unfortunately ip_address cannot be filtered out.
-        # https://docs.sentry.io/error-reporting/configuration/filtering/?platform=python
-        before_send=strip_sentry_sensitive_data,
-        # The alternative solution
-        # https://docs.sentry.io/enriching-error-data/additional-data/?platform=python#capturing-the-user
-        # only ever works here (without access to `request.user`)
-        # and is silently ignored when used in `context_processors.py` to get access to `request.user`.
+        data_collection=SENTRY_DATA_COLLECTION,
     )
     ignore_logger_for_events("django.security.DisallowedHost")
     ignore_logger_for_events("django_datadog_logger.middleware.request_log")
