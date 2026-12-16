@@ -10,6 +10,9 @@ requires = ["setuptools", "wheel"]
 [tool.sqlfluff.core]
 dialect = "postgres"
 exclude_rules = [
+    # En CI, dbt_utils.star() rend `*` faute de tables (base vide) : le nombre
+    # de colonnes n'y est jamais connu.
+    "ambiguous.column_count",
     "layout.long_lines",
     "structure.column_order",
 ]
