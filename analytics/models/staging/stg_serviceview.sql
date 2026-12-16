@@ -23,7 +23,7 @@ service_view AS (
         src.structure_department,
         src.user_id,
         CAST(src.service_id AS TEXT) AS service_id,
-        src.service_source           AS source,
+        src.service_source           AS source, -- noqa: RF04
         src.is_orientable,
         FALSE                        AS is_di
     FROM
