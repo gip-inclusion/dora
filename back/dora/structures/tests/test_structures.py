@@ -38,7 +38,7 @@ DUMMY_STRUCTURE = {
 class StructureTestCase(APITestCase):
     def setUp(self):
         self.me = baker.make("users.User", is_valid=True)
-        self.superuser = baker.make("users.User", is_staff=True, is_valid=True)
+        self.superuser = make_user(is_staff=True)
         self.manager = baker.make(
             "users.User", is_valid=True, is_manager=True, departments=["31"]
         )
@@ -401,7 +401,7 @@ class StructureMemberTestCase(APITestCase):
         self.my_other_struct_user = baker.make("users.User", is_valid=True)
         self.another_struct_user = baker.make("users.User", is_valid=True)
         self.unaccepted_admin = baker.make("users.User", is_valid=True)
-        self.superuser = baker.make("users.User", is_staff=True, is_valid=True)
+        self.superuser = make_user(is_staff=True)
         self.manager = baker.make(
             "users.User", is_manager=True, is_valid=True, departments=["31"]
         )

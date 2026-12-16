@@ -64,3 +64,11 @@ def patch_di_client():
 @pytest.fixture
 def api_client():
     return APIClient()
+
+
+@pytest.fixture
+def admin_user(db):
+    # remplace celui de pytest-django, dont l'adresse est refusée pour un compte staff
+    from dora.users.models import STAFF_EMAIL_DOMAIN, User
+
+    return User.objects.create_superuser(f"admin@{STAFF_EMAIL_DOMAIN}", "password")

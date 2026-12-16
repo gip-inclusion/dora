@@ -12,7 +12,7 @@ from dora.structures.models import StructureMember, StructurePutativeMember
 
 class SupportTestCase(APITestCase):
     def setUp(self):
-        self.staff = baker.make("users.User", is_valid=True, is_staff=True)
+        self.staff = make_user(is_staff=True)
         self.nonstaff = baker.make("users.User", is_valid=True, is_staff=False)
 
     def test_staff_can_see_structure_list(self):
@@ -231,10 +231,7 @@ class ManagerTestCase(APITestCase):
 
 class StructureAdminTestCase(APITestCase):
     def setUp(self):
-        self.admin = baker.make(
-            "users.User",
-            is_staff=True,
-        )
+        self.admin = make_user(is_staff=True, is_valid=False)
 
     def test_num_queries_structures_admin_list(self):
         make_structure()

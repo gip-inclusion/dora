@@ -15,6 +15,9 @@ logger = logging.getLogger(__name__)
 
 IC_PRODUCTION_DATE = timezone.make_aware(timezone.datetime(2022, 10, 3))
 
+# ProConnect envoie ce domaine vers le fournisseur d'identité de la Plateforme de l'inclusion
+STAFF_EMAIL_DOMAIN = "inclusion.gouv.fr"
+
 
 class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
@@ -163,6 +166,16 @@ class User(AbstractBaseUser):
         verbose_name = "utilisateur"
         verbose_name_plural = "utilisateurs"
         abstract = False
+        constraints = [
+            # un compte staff ne peut être lié à une identité ProConnect que par
+            # le fournisseur d'identité de la Plateforme de l'inclusion
+            models.CheckConstraint(
+                name="staff_email_domain",
+                violation_error_message="Cette adresse e-mail n’est pas autorisée pour un compte staff.",
+                condition=~models.Q(is_staff=True, is_active=True)
+                | models.Q(email__endswith=f"@{STAFF_EMAIL_DOMAIN}"),
+            ),
+        ]
 
     def __str__(self):
         return self.email
