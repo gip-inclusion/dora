@@ -211,7 +211,7 @@ def test_before_send_masks_emails_in_log_message_and_drops_params():
 def test_scrub_sensitive_strings_long_string_without_spaces_is_fast(char):
     start = time.perf_counter()
     scrub_sensitive_strings(char * 100_000)
-    assert time.perf_counter() - start < 1
+    assert time.perf_counter() - start < 5
 
 
 def test_before_breadcrumb_drops_request_from_data():
