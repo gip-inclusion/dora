@@ -2,6 +2,7 @@
 
 import logging
 import os
+import re
 from urllib.parse import parse_qsl, urlencode
 
 import sentry_sdk
@@ -38,7 +39,6 @@ SENTRY_DATA_COLLECTION = {
     "stack_frame_variables": False,
 }
 
-
 # Paramètres d’URL porteurs d’un accès, d’une adresse e-mail ou postale :
 # empreinte `h` des orientations, `login_hint` et `code` de la connexion
 # ProConnect, `next`, URL du front qui peut les contenir, `q`, recherche de
@@ -63,11 +63,46 @@ def filter_url(url):
     return f"{base}?{filter_query_string(query_string)}" if query_string else url
 
 
+# Ce qu’aucune option du SDK ne filtre, dans les URL, les messages, les noms et
+# attributs des spans… : le sésame des liens de connexion, dans le chemin de
+# l’URL, et les adresses e-mail, en clair ou encodées dans une URL.
+SESAME_PATTERN = re.compile(r"(/auth/authenticate-with-link/)[^/?#\s]+")
+# Longueurs bornées (64 et 255, maxima d’une adresse) : sans borne, une longue
+# chaîne sans espace prend un temps quadratique à parcourir.
+EMAIL_PATTERN = re.compile(
+    r"[^\s@\"<>()\[\],;:/=]{1,64}(?:@|%40)[^\s@'\"<>()\[\],;:/?#&]{1,255}"
+)
+
+
+def scrub_sensitive_strings(value):
+    if isinstance(value, str):
+        value = SESAME_PATTERN.sub(r"\1[Filtered]", value)
+        return EMAIL_PATTERN.sub("[Filtered]", value)
+    if isinstance(value, dict):
+        return {key: scrub_sensitive_strings(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [scrub_sensitive_strings(item) for item in value]
+    return value
+
+
 def before_send(event, hint):
     request = event.get("request") or {}
     if "query_string" in request:
         request["query_string"] = filter_query_string(request["query_string"])
-    return event
+    # Les loggers `django.security.*` (CSRF, `SuspiciousOperation`) joignent la
+    # requête, que le SDK convertit en texte avec sa chaîne de requête, non
+    # filtrée.
+    (event.get("extra") or {}).pop("request", None)
+    # Les paramètres d’un log figurent déjà dans son message ; ceux que le
+    # message n’utilise pas (chemins de pièces jointes…) ne partent pas.
+    (event.get("logentry") or {}).pop("params", None)
+    return scrub_sensitive_strings(event)
+
+
+# Même chose pour les logs enregistrés en breadcrumbs.
+def before_breadcrumb(crumb, hint):
+    (crumb.get("data") or {}).pop("request", None)
+    return crumb
 
 
 # Les spans ne passent pas par `before_send`. Si cette fonction lève une
@@ -78,7 +113,7 @@ def before_send_span(span, hint):
         attributes["http.query"] = filter_query_string(attributes["http.query"])
     if "url.full" in attributes:
         attributes["url.full"] = filter_url(attributes["url.full"])
-    return span
+    return scrub_sensitive_strings(span)
 
 
 sentry_logging = LoggingIntegration(
@@ -119,6 +154,7 @@ def sentry_init():
         traces_sample_rate=traces_sample_rate,
         data_collection=SENTRY_DATA_COLLECTION,
         before_send=before_send,
+        before_breadcrumb=before_breadcrumb,
         before_send_span=before_send_span,
     )
     ignore_logger_for_events("django.security.DisallowedHost")
