@@ -10,7 +10,7 @@ from sentry_sdk.integrations.logging import (
     LoggingIntegration,
     ignore_logger_for_events,
 )
-from sentry_sdk.integrations.redis import RedisIntegration
+from sentry_sdk.integrations.stdlib import StdlibIntegration
 
 # Depuis sentry-sdk 3, `send_default_pii` est remplacé par `data_collection`,
 # qui collecte tout par défaut (utilisateur et IP, cookies, corps de requêtes,
@@ -102,12 +102,17 @@ def sentry_init():
             DjangoIntegration(
                 middleware_spans=True,
                 signals_spans=True,
-                cache_spans=True,
+                cache_spans=False,
                 db_transaction_spans=True,
             ),
-            # Hardcoded CACHES.*.KEY_PREFIX to not depend on Django being setup
-            RedisIntegration(cache_prefixes=["django:"]),
         ],
+        # Ni le cache, ni Redis, ni S3, ni les appels HTTP sortants ne sont
+        # suivis (intégrations activées automatiquement, et stdlib) : le SDK
+        # envoie les clés de cache (e-mails, IP, codes de connexion), les clés
+        # S3 et le chemin des URL (noms des pièces jointes des orientations)
+        # sans pouvoir les masquer.
+        auto_enabling_integrations=False,
+        disabled_integrations=[StdlibIntegration],
         # Set traces_sample_rate to 1.0 to capture 100%
         # of transactions for performance monitoring.
         # We recommend adjusting this value in production.
@@ -118,3 +123,5 @@ def sentry_init():
     )
     ignore_logger_for_events("django.security.DisallowedHost")
     ignore_logger_for_events("django_datadog_logger.middleware.request_log")
+    # Ses logs d’appels HTTP portent l’URL complète, paramètres compris.
+    ignore_logger_for_events("httpx")

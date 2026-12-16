@@ -17,13 +17,18 @@ def test_sentry_init_options(monkeypatch):
 
     sentry_init()
     try:
-        options = sentry_sdk.get_client().options
+        client = sentry_sdk.get_client()
     finally:
         sentry_sdk.get_global_scope().set_client(None)
 
+    options = client.options
     assert SENTRY_DATA_COLLECTION.items() <= options["data_collection"].items()
     assert options["before_send"] is before_send
     assert options["before_send_span"] is before_send_span
+    assert client.integrations["django"].cache_spans is False
+    assert client.integrations.keys().isdisjoint(
+        {"redis", "boto3", "httpx", "httpx2", "stdlib"}
+    )
 
 
 @pytest.mark.parametrize(
