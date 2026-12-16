@@ -50,3 +50,7 @@ preferred_type_casting_style = "cast"
 # être les champs métiers définitifs, c'est le travail de Metabase
 additional_allowed_characters = "àéè '-"
 
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I"]
+ignore = ["E501"]
