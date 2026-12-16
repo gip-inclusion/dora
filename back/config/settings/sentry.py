@@ -160,4 +160,4 @@ def sentry_init():
     ignore_logger_for_events("django.security.DisallowedHost")
     ignore_logger_for_events("django_datadog_logger.middleware.request_log")
     # Ses logs d’appels HTTP portent l’URL complète, paramètres compris.
-    ignore_logger_for_events("httpx")
+    ignore_logger_for_events("httpx*")
