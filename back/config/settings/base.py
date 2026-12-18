@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "dora.nexus",
     "dora.decoupage_administratif",
     "dora.emplois",
+    "dora.audit_content",
 ]
 
 MIDDLEWARE = [
