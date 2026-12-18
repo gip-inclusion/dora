@@ -904,9 +904,9 @@ mjml-python==1.5.0 \
     --hash=sha256:d870198ec766427c22bea480ecaf009947cec034ddd8f776f23c117a385e851a \
     --hash=sha256:ede73cef591dd545591d64c3f1ddece72d010615c2df5404cf623ab78e661d4c
     # via -r requirements/base.in
-model-bakery==1.25.0 \
-    --hash=sha256:64b021c948f7da0ffdcd1629effcfde4235b75d23ccd939811e37c016d969a47 \
-    --hash=sha256:66c335a42c9759ecf50fd3e94a0ddd7a4e5110cc4ca2736cad9abb7615c7ba51
+model-bakery==1.25.1 \
+    --hash=sha256:1476c1b0228e54b3ed008fa90753b2d75088935021a0f78b0a5f84f7714ee72e \
+    --hash=sha256:7bc5a94e5383bc3854a144362fe8e4237d33fd24fde0f935ab5a02c0f65358c9
     # via -r requirements/test.in
 mozilla-django-oidc==5.0.2 \
     --hash=sha256:4e953dcd963c036daaa2ac42b5bb6ea89a1c6ea7be0387c2022a59aca2f83043 \
