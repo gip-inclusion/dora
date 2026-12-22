@@ -1,7 +1,7 @@
 dbt-core==1.12.8
 dbt-postgres==1.11.0
-sqlfluff==4.6.0
-sqlfluff-templater-dbt==4.6.0
+sqlfluff==4.6.1
+sqlfluff-templater-dbt==4.6.1
 certifi==2026.11.20
 charset-normalizer==3.5.3
 dotenv==0.9.9
@@ -19,4 +19,4 @@ six==1.17.0
 SQLAlchemy==2.1.10
 typing_extensions==4.16.0
 tzdata==2026.6
-urllib3==2.8.0
+urllib3==2.8.1
