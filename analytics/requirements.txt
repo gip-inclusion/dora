@@ -14,7 +14,7 @@ python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
 pytz==2026.6
 requests==2.34.2
-ruff==0.17.7
+ruff==0.17.8
 six==1.17.0
 SQLAlchemy==2.1.10
 typing_extensions==4.16.0
